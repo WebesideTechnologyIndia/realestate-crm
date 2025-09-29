@@ -1,0 +1,102 @@
+<!-- templates/dashboard_app/admin_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-users"></i> Total Leads</h5>
+                <h2>{{ total_leads }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-exclamation-circle"></i> Unassigned</h5>
+                <h2>{{ unassigned_leads }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-home"></i> Properties</h5>
+                <h2>{{ total_properties }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-file-alt"></i> Forms</h5>
+                <h2>{{ total_forms }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Leads -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-clock"></i> Recent Leads</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Lead Name</th>
+                    <th>Form / Source</th>
+                    <th>Stage</th>
+                    <th>Assigned To</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lead in recent_leads %}
+                <tr>
+                    <td><strong>#{{ lead.id }}</strong></td>
+                    <td>
+                        <strong>{{ lead.form_data.Name|default:"No Name" }}</strong><br>
+                        {% if lead.form_data.Email %}
+                        <small class="text-muted">{{ lead.form_data.Email }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if lead.form %}
+                            {{ lead.form.title }}
+                        {% else %}
+                            <span class="badge bg-info">Manual Lead</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge bg-secondary">{{ lead.get_stage_display }}</span></td>
+                    <td>
+                        {% if lead.assigned_to %}
+                            <span class="badge bg-success">{{ lead.assigned_to.username }}</span>
+                        {% else %}
+                            <span class="badge bg-warning">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ lead.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-sm btn-primary">Manage</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">No leads found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

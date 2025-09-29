@@ -1,0 +1,37 @@
+<!-- templates/forms_app/delete_lead.html -->
+{% extends 'base.html' %}
+
+{% block title %}Delete Lead{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                <h4>Delete Lead?</h4>
+                
+                <div class="alert alert-info text-start mb-3">
+                    <strong>Lead Details:</strong><br>
+                    <strong>ID:</strong> #{{ lead.id }}<br>
+                    {% for key, value in lead.form_data.items %}
+                        {% if 'name' in key|lower or 'email' in key|lower or 'phone' in key|lower %}
+                        <strong>{{ key }}:</strong> {{ value }}<br>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                
+                <p class="text-danger"><strong>Warning:</strong> This will permanently delete this lead and all associated data (follow-ups, property links, etc.). This action cannot be undone!</p>
+                
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Yes, Delete Lead
+                    </button>
+                </form>
+                <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

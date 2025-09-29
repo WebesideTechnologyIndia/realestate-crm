@@ -1,0 +1,102 @@
+<!-- templates/forms_app/auto_assign_leads.html -->
+{% extends 'base.html' %}
+
+{% block title %}Auto Assign Leads{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Leads
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-random"></i> Auto Assign Leads (Round Robin)</h4>
+            </div>
+            <div class="card-body">
+                <!-- Info Alert -->
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> How it works:</h5>
+                    <p class="mb-0">Round Robin assignment distributes leads equally among all active sales agents. Each agent will receive approximately the same number of leads.</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h2>{{ unassigned_count }}</h2>
+                                <p class="mb-0">Unassigned Leads</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h2>{{ sales_users.count }}</h2>
+                                <p class="mb-0">Active Sales Agents</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if sales_users.count > 0 and unassigned_count > 0 %}
+                <!-- Distribution Preview -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Distribution Preview</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Sales Agent</th>
+                                    <th>Email</th>
+                                    <th>Will Receive</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user, count in distribution.items %}
+                                <tr>
+                                    <td><strong>{{ user }}</strong></td>
+                                    <td><small>{{ count }} leads</small></td>
+                                    <td><span class="badge bg-primary">{{ count }} leads</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Confirm Button -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Confirmation Required:</strong> This will automatically assign {{ unassigned_count }} leads to {{ sales_users.count }} sales agents. This action cannot be undone!
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-check"></i> Confirm & Auto Assign Leads
+                    </button>
+                </form>
+
+                {% elif sales_users.count == 0 %}
+                <div class="alert alert-danger">
+                    <h5>No Sales Agents Found!</h5>
+                    <p>Please create sales users first before auto-assigning leads.</p>
+                    <a href="{% url 'dashboard_app:create_user' %}" class="btn btn-primary">Create Sales User</a>
+                </div>
+
+                {% elif unassigned_count == 0 %}
+                <div class="alert alert-success">
+                    <h5>All Leads Assigned!</h5>
+                    <p>There are no unassigned leads at the moment.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

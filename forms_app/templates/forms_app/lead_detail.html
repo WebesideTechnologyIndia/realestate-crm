@@ -1,0 +1,179 @@
+<!-- templates/forms_app/lead_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}Lead #{{ lead.id }} Details{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'forms_app:sales_dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Pipeline
+    </a>
+</div>
+
+<div class="row">
+    <!-- Lead Info -->
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-user"></i> Lead #{{ lead.id }} Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Form:</strong> 
+                    {% if lead.form %}
+                        {{ lead.form.title }}
+                    {% else %}
+                        <span class="badge bg-info">Manual Lead</span>
+                    {% endif %}
+                </p>
+                <p><strong>Created:</strong> {{ lead.created_at|date:"d M Y, h:i A" }}</p>
+                
+                <hr>
+                <h6>Contact Details:</h6>
+                {% for key, value in lead.form_data.items %}
+                <p><strong>{{ key }}:</strong> {{ value }}</p>
+                {% endfor %}
+                
+                <!-- Lead detail page mein stage dropdown ko dynamic banao -->
+<hr>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="update_stage">
+    <label><strong>Stage:</strong></label>
+    <select name="stage" class="form-control" onchange="this.form.submit()">
+        {% load static %}
+        {% comment %} Get all active stages {% endcomment %}
+        {% for stage_option in all_stages %}
+        <option value="{{ stage_option.id }}" {% if lead.stage.id == stage_option.id %}selected{% endif %}>
+            {{ stage_option.name }}
+        </option>
+        {% endfor %}
+    </select>
+</form>
+            </div>
+        </div>
+
+        <!-- Linked Properties -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-home"></i> Interested Properties</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#linkPropertyModal">
+                    <i class="fas fa-plus"></i> Link
+                </button>
+            </div>
+            <div class="card-body">
+                {% if linked_properties %}
+                    {% for property in linked_properties %}
+                    <div class="card mb-2">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ property.title }}</strong><br>
+                                    <small class="text-muted">₹{{ property.price|floatformat:0 }}</small><br>
+                                    <small>{{ property.location }}</small>
+                                </div>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="remove_property">
+                                    <input type="hidden" name="property_id" value="{{ property.id }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center text-muted">No properties linked yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Follow-ups -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-comments"></i> Follow-ups</h5>
+            </div>
+            <div class="card-body">
+                <!-- Add Follow-up Form -->
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_followup">
+                    <div class="mb-2">
+                        <textarea name="note" class="form-control" rows="3" placeholder="Add follow-up note..." required></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <input type="datetime-local" name="next_followup_date" class="form-control">
+                        <small class="text-muted">Next follow-up date (optional)</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Follow-up
+                    </button>
+                </form>
+                
+                <hr>
+                
+                <!-- Follow-up History -->
+                <div style="max-height: 500px; overflow-y: auto;">
+                    {% for followup in followups %}
+                    <div class="card mb-2">
+                        <div class="card-body p-2">
+                            <small class="text-muted">{{ followup.created_at|date:"d M Y, h:i A" }} - {{ followup.user.username }}</small>
+                            <p class="mb-1">{{ followup.note }}</p>
+                            {% if followup.next_followup_date %}
+                            <small class="badge bg-warning">Next: {{ followup.next_followup_date|date:"d M Y" }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-muted">No follow-ups yet</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Link Property Modal -->
+<div class="modal fade" id="linkPropertyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Link Property to Lead</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    {% for property in all_properties %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>{{ property.title }}</h6>
+                                <p class="mb-1"><strong>₹{{ property.price|floatformat:0 }}</strong></p>
+                                <p class="mb-1"><small>{{ property.location }}</small></p>
+                                <p class="mb-2"><small>{{ property.bedrooms }} BHK | {{ property.area_sqft }} sq.ft</small></p>
+                                
+                                {% if property in linked_properties %}
+                                    <span class="badge bg-success">Already Linked</span>
+                                {% else %}
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="link_property">
+                                        <input type="hidden" name="property_id" value="{{ property.id }}">
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-link"></i> Link Property
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

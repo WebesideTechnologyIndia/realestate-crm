@@ -1,0 +1,123 @@
+<!-- templates/forms_app/add_manual_lead.html -->
+{% extends 'base.html' %}
+
+{% block title %}Add Manual Lead{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-plus"></i> Add Manual Lead</h2>
+    <a href="{% if user.is_staff %}{% url 'forms_app:admin_leads' %}{% else %}{% url 'forms_app:marketing_dashboard' %}{% endif %}" 
+       class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone <span class="text-danger">*</span></label>
+                            {{ form.phone }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Source <span class="text-danger">*</span></label>
+                            {{ form.source }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Property Interest</label>
+                            {{ form.property_interest }}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Budget</label>
+                            {{ form.budget }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Message / Additional Details</label>
+                        {{ form.message }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Assign to Sales Agent (Optional)</label>
+                        {{ form.assign_to }}
+                        <small class="text-muted">You can assign later from admin panel</small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- YEH NAYA SECTION ADD KIYA - Properties Selection -->
+                    <div class="mb-3">
+                        <label class="form-label"><i class="fas fa-home"></i> Select Properties (Optional)</label>
+                        <p class="text-muted small">Choose properties the customer is interested in</p>
+                        
+                        <div class="row">
+                            {% for property in form.interested_properties.field.queryset %}
+                            <div class="col-md-6 mb-2">
+                                <div class="card">
+                                    <div class="card-body p-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   name="interested_properties" 
+                                                   value="{{ property.id }}" 
+                                                   id="property_{{ property.id }}">
+                                            <label class="form-check-label" for="property_{{ property.id }}">
+                                                <strong>{{ property.title }}</strong><br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-map-marker-alt"></i> {{ property.location }}<br>
+                                                    <i class="fas fa-rupee-sign"></i> {{ property.price|floatformat:0 }}<br>
+                                                    {% if property.bedrooms %}
+                                                    <i class="fas fa-bed"></i> {{ property.bedrooms }} BHK | 
+                                                    {% endif %}
+                                                    <i class="fas fa-ruler"></i> {{ property.area_sqft }} sq.ft
+                                                </small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <p class="text-muted text-center">No properties available. <a href="{% url 'properties_app:property_create' %}">Add properties</a> first.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save"></i> Create Lead
+                    </button>
+                    <a href="{% if user.is_staff %}{% url 'forms_app:admin_leads' %}{% else %}{% url 'forms_app:marketing_dashboard' %}{% endif %}" 
+                       class="btn btn-secondary btn-lg">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!-- templates/forms_app/bulk_upload_leads.html -->
+{% extends 'base.html' %}
+
+{% block title %}Bulk Upload Leads{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% if user.is_staff %}{% url 'forms_app:admin_leads' %}{% else %}{% url 'forms_app:marketing_dashboard' %}{% endif %}" 
+       class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-file-upload"></i> Bulk Upload Leads</h4>
+            </div>
+            <div class="card-body">
+                <!-- Instructions -->
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> Instructions:</h5>
+                    <ol class="mb-0">
+                        <li>Download the sample Excel template below</li>
+                        <li>Fill in your lead data following the same format</li>
+                        <li>Upload the completed file (Excel or CSV)</li>
+                        <li>All leads will be imported with "New" stage</li>
+                    </ol>
+                </div>
+
+                <!-- Download Template Button -->
+                <div class="mb-4 text-center">
+                    <a href="{% url 'forms_app:download_template' %}" class="btn btn-success btn-lg">
+                        <i class="fas fa-download"></i> Download Sample Template
+                    </a>
+                </div>
+
+                <hr>
+
+                <!-- Upload Form -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Upload Excel/CSV File <span class="text-danger">*</span></label>
+                        {{ form.excel_file }}
+                        <small class="text-muted d-block mt-1">{{ form.excel_file.help_text }}</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Assign All Leads To (Optional)</label>
+                        {{ form.assign_to }}
+                        <small class="text-muted d-block mt-1">{{ form.assign_to.help_text }}</small>
+                    </div>
+
+                    <!-- Required Columns Info -->
+                    <div class="alert alert-warning">
+                        <strong>Required Columns in Excel:</strong>
+                        <ul class="mb-0">
+                            <li><strong>Name</strong> (Required)</li>
+                            <li><strong>Email</strong> (Optional but recommended)</li>
+                            <li><strong>Phone</strong> (Optional but recommended)</li>
+                            <li><strong>Property Interest</strong> (Optional)</li>
+                            <li><strong>Budget</strong> (Optional)</li>
+                            <li><strong>Message</strong> (Optional)</li>
+                            <li><strong>Source</strong> (Optional - will default to "Excel Upload")</li>
+                        </ul>
+                    </div>
+
+                    <hr>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-upload"></i> Upload & Import Leads
+                    </button>
+                    <a href="{% if user.is_staff %}{% url 'forms_app:admin_leads' %}{% else %}{% url 'forms_app:marketing_dashboard' %}{% endif %}" 
+                       class="btn btn-secondary btn-lg">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

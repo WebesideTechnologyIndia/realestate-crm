@@ -1,0 +1,93 @@
+<!-- templates/forms_app/sales_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Sales Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-chart-line"></i> Sales Pipeline</h2>
+
+<!-- Kanban Board -->
+<div class="row">
+    {% for stage_id, stage_data in stages.items %}
+    <div class="col">
+        <div class="kanban-column">
+            <h5 class="mb-3">
+                <span class="badge bg-{{ stage_data.stage.color }}">{{ stage_data.stage.name }}</span>
+                ({{ stage_data.leads.count }})
+            </h5>
+            
+            {% for lead in stage_data.leads %}
+            <div class="lead-card" onclick="window.location.href='{% url 'forms_app:lead_detail' lead.id %}'">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <strong>Lead #{{ lead.id }}</strong>
+                    <span class="badge bg-{{ stage_data.stage.color }}">{{ stage_data.stage.name }}</span>
+                </div>
+                
+                <div class="mb-2">
+                    <i class="fas fa-user text-primary"></i> 
+                    <strong>{{ lead.form_data.Name|default:"No Name" }}</strong>
+                </div>
+                
+                {% if lead.form_data.Email %}
+                <div class="mb-1">
+                    <i class="fas fa-envelope text-secondary"></i> 
+                    <small>{{ lead.form_data.Email }}</small>
+                </div>
+                {% endif %}
+                
+                {% if lead.form_data.Phone %}
+                <div class="mb-1">
+                    <i class="fas fa-phone text-success"></i> 
+                    <small>{{ lead.form_data.Phone }}</small>
+                </div>
+                {% endif %}
+                
+                {% if lead.interested_properties.count > 0 %}
+                <div class="mb-1">
+                    <i class="fas fa-home text-warning"></i> 
+                    <small>{{ lead.interested_properties.count }} Properties Linked</small>
+                </div>
+                {% endif %}
+                
+                <div class="mb-1">
+                    <i class="fas fa-user-tie text-info"></i> 
+                    <small>
+                        {% if lead.assigned_to %}
+                            {{ lead.assigned_to.username }}
+                        {% else %}
+                            <span class="text-danger">Unassigned</span>
+                        {% endif %}
+                    </small>
+                </div>
+                
+                <hr class="my-2">
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        {% if lead.form %}
+                            {{ lead.form.title }}
+                        {% else %}
+                            <span class="badge bg-info">Manual</span>
+                        {% endif %}
+                    </small>
+                    <small class="text-muted">{{ lead.created_at|date:"d M" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-muted small">No leads</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h5>No Stages Found!</h5>
+            <p>Please create lead stages first from admin panel.</p>
+            {% if user.is_staff %}
+            <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-primary">Create Stages</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

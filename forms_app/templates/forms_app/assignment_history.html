@@ -1,0 +1,108 @@
+<!-- templates/forms_app/assignment_history.html -->
+{% extends 'base.html' %}
+
+{% block title %}Assignment History{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="fas fa-history"></i> Lead Assignment History</h2>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ todays_count }}</h3>
+                <p class="mb-0"><i class="fas fa-calendar-day"></i> Today's Assignments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h3>{{ week_count }}</h3>
+                <p class="mb-0"><i class="fas fa-calendar-week"></i> This Week</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h3>{{ total_count }}</h3>
+                <p class="mb-0"><i class="fas fa-chart-line"></i> Total Assignments</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Assignments -->
+{% if todays_assignments %}
+<div class="card mb-4">
+    <div class="card-header bg-warning">
+        <h5><i class="fas fa-bell"></i> Today's New Assignments</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Lead ID</th>
+                    <th>Lead Name</th>
+                    <th>Assigned To</th>
+                    <th>Assigned By</th>
+                    <th>Type</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in todays_assignments %}
+                <tr>
+                    <td><a href="{% url 'forms_app:lead_detail' assignment.lead.id %}">#{{ assignment.lead.id }}</a></td>
+                    <td><strong>{{ assignment.lead.form_data.Name|default:"Unknown" }}</strong></td>
+                    <td><span class="badge bg-success">{{ assignment.assigned_to.username }}</span></td>
+                    <td>{{ assignment.assigned_by.username|default:"System" }}</td>
+                    <td><span class="badge bg-info">{{ assignment.get_assignment_type_display }}</span></td>
+                    <td><small>{{ assignment.assigned_at|date:"h:i A" }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- All Assignments History -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-list"></i> Assignment History (Last 50)</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Lead ID</th>
+                    <th>Lead Name</th>
+                    <th>Assigned To</th>
+                    <th>Assigned By</th>
+                    <th>Type</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td><a href="{% url 'forms_app:lead_detail' assignment.lead.id %}">#{{ assignment.lead.id }}</a></td>
+                    <td>{{ assignment.lead.form_data.Name|default:"Unknown" }}</td>
+                    <td><span class="badge bg-secondary">{{ assignment.assigned_to.username }}</span></td>
+                    <td><small>{{ assignment.assigned_by.username|default:"System" }}</small></td>
+                    <td><span class="badge bg-light text-dark">{{ assignment.get_assignment_type_display }}</span></td>
+                    <td><small>{{ assignment.assigned_at|date:"d M Y, h:i A" }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No assignment history</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

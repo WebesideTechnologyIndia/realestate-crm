@@ -1,0 +1,165 @@
+<!-- templates/forms_app/admin_leads.html -->
+{% extends 'base.html' %}
+
+{% block title %}Manage Leads{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> Lead Management</h2>
+    <div>
+        <button type="button" class="btn btn-danger" id="bulkDeleteBtn" style="display:none;">
+            <i class="fas fa-trash"></i> Delete Selected (<span id="selectedCount">0</span>)
+        </button>
+        <a href="{% url 'forms_app:auto_assign_leads' %}" class="btn btn-success">
+            <i class="fas fa-random"></i> Auto Assign Leads
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{% url 'forms_app:bulk_delete_leads' %}" id="bulkDeleteForm">
+            {% csrf_token %}
+            
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <th>Lead ID</th>
+                        <th>Form</th>
+                        <th>Contact Info</th>
+                        <th>Stage</th>
+                        <th>Assigned To</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in leads %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="lead_ids" value="{{ lead.id }}" class="form-check-input lead-checkbox">
+                        </td>
+                        <td><strong>#{{ lead.id }}</strong></td>
+                        <td>
+                            {% if lead.form %}
+                                {{ lead.form.title }}
+                            {% else %}
+                                <span class="badge bg-info">Manual Lead</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% for key, value in lead.form_data.items %}
+                                {% if 'email' in key|lower or 'phone' in key|lower or 'name' in key|lower %}
+                                <small>{{ key }}: {{ value }}</small><br>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td><span class="badge bg-secondary">{{ lead.get_stage_display }}</span></td>
+                        <td>
+                            {% if lead.assigned_to %}
+                            <span class="badge bg-success">{{ lead.assigned_to.username }}</span>
+                            {% else %}
+                            <span class="badge bg-warning">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ lead.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" 
+                                    data-bs-target="#assignModal{{ lead.id }}">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                            
+                            <a href="{% url 'forms_app:delete_lead' lead.id %}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            
+                            <!-- Assign Modal -->
+                            <div class="modal fade" id="assignModal{{ lead.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Assign Lead #{{ lead.id }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <input type="hidden" name="lead_id" value="{{ lead.id }}">
+                                                <label class="form-label">Select Sales Agent</label>
+                                                <select name="user_id" class="form-control" required>
+                                                    <option value="">Choose...</option>
+                                                    {% for user in sales_users %}
+                                                    <option value="{{ user.id }}" {% if lead.assigned_to.id == user.id %}selected{% endif %}>
+                                                        {{ user.username }} ({{ user.email }})
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Assign Lead</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">No leads found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </form>
+    </div>
+</div>
+
+<script>
+// Select All Checkbox
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.lead-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+    updateBulkDeleteButton();
+});
+
+// Individual Checkbox
+document.querySelectorAll('.lead-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', updateBulkDeleteButton);
+});
+
+// Update Bulk Delete Button
+function updateBulkDeleteButton() {
+    const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    if (checkedBoxes.length > 0) {
+        bulkDeleteBtn.style.display = 'inline-block';
+        selectedCount.textContent = checkedBoxes.length;
+    } else {
+        bulkDeleteBtn.style.display = 'none';
+    }
+}
+
+// Bulk Delete Button Click
+document.getElementById('bulkDeleteBtn').addEventListener('click', function() {
+    const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+    
+    if (checkedBoxes.length === 0) {
+        alert('Please select at least one lead to delete');
+        return;
+    }
+    
+    if (confirm(`Are you sure you want to delete ${checkedBoxes.length} leads? This action cannot be undone!`)) {
+        document.getElementById('bulkDeleteForm').submit();
+    }
+});
+</script>
+{% endblock %}
