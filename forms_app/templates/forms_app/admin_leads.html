@@ -75,42 +75,7 @@
                             <a href="{% url 'forms_app:delete_lead' lead.id %}" class="btn btn-sm btn-danger">
                                 <i class="fas fa-trash"></i>
                             </a>
-                            
-                            <!-- Assign Modal -->
-                            <div class="modal fade" id="assignModal{{ lead.id }}" tabindex="-1">
-                                <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Assign Lead #{{ lead.id }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                        </div>
-                                        <form method="post">
-                                            {% csrf_token %}
-                                            <div class="modal-body">
-                                                <input type="hidden" name="lead_id" value="{{ lead.id }}">
-                                                <label class="form-label">Select Sales Agent</label>
-                                                <select name="user_id" class="form-control" required>
-                                                    <option value="">Choose...</option>
-                                                    {% for user in sales_users %}
-                                                    <option value="{{ user.id }}" {% if lead.assigned_to.id == user.id %}selected{% endif %}>
-                                                        {{ user.username }} ({{ user.email }})
-                                                    </option>
-                                                    {% endfor %}
-                                                </select>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                <button type="submit" class="btn btn-primary">Assign Lead</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                         </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="8" class="text-center text-muted">No leads found</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -118,6 +83,39 @@
         </form>
     </div>
 </div>
+
+<!-- All Assign Modals (OUTSIDE the main form) -->
+{% for lead in leads %}
+<div class="modal fade" id="assignModal{{ lead.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Assign Lead #{{ lead.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="lead_id" value="{{ lead.id }}">
+                    <label class="form-label">Select Sales Agent</label>
+                    <select name="user_id" class="form-control" required>
+                        <option value="">Choose...</option>
+                        {% for user in sales_users %}
+                        <option value="{{ user.id }}" {% if lead.assigned_to.id == user.id %}selected{% endif %}>
+                            {{ user.username }} ({{ user.email }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
 
 <script>
 // Select All Checkbox

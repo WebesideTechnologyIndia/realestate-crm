@@ -380,19 +380,26 @@ def auto_assign_leads(request):
         'distribution': distribution
     })
 
+
+
 @login_required
 def assignment_history(request):
     from .models import LeadAssignment
+    from django.contrib.auth.models import User, Group
     from django.utils import timezone
     from datetime import timedelta
     
     # Get user's assignment history
     if request.user.is_staff:
-        # Admin can see all
-        assignments = LeadAssignment.objects.all().select_related('lead', 'assigned_to', 'assigned_by')
+        assignments = LeadAssignment.objects.all().select_related(
+            'lead', 'lead__form', 'lead__stage', 'assigned_to', 'assigned_by'
+        ).order_by('-assigned_at')
     else:
-        # Sales user can see only their assignments
-        assignments = LeadAssignment.objects.filter(assigned_to=request.user).select_related('lead', 'assigned_by')
+        assignments = LeadAssignment.objects.filter(
+            assigned_to=request.user
+        ).select_related(
+            'lead', 'lead__form', 'lead__stage', 'assigned_by'
+        ).order_by('-assigned_at')
     
     # Today's assignments
     today = timezone.now().date()
@@ -405,13 +412,22 @@ def assignment_history(request):
     # Total assignments
     total_assignments = assignments.count()
     
+    # Get sales users for filter
+    sales_group = Group.objects.filter(name='Sales').first()
+    sales_users = User.objects.filter(
+        groups=sales_group
+    ).order_by('username') if sales_group else []
+    
     return render(request, 'forms_app/assignment_history.html', {
-        'assignments': assignments[:50],  # Latest 50
+        'assignments': assignments,  # ✅ SAARE assignments (no limit)
         'todays_count': todays_assignments.count(),
         'week_count': week_assignments.count(),
         'total_count': total_assignments,
-        'todays_assignments': todays_assignments[:20],
+        'todays_assignments': todays_assignments,  # ✅ AAJE KE SAARE (removed [:20])
+        'sales_users': sales_users,
     })
+
+
 # forms_app/views.py mein YEH FUNCTION ADD KARO
 
 import pandas as pd

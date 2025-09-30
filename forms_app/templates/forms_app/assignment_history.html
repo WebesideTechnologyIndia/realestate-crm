@@ -4,105 +4,329 @@
 {% block title %}Assignment History{% endblock %}
 
 {% block content %}
-<h2 class="mb-4"><i class="fas fa-history"></i> Lead Assignment History</h2>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0"><i class="fas fa-history"></i> Lead Assignment History</h2>
+        <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Leads
+        </a>
+    </div>
 
-<!-- Stats Cards -->
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card bg-primary text-white">
-            <div class="card-body">
-                <h3>{{ todays_count }}</h3>
-                <p class="mb-0"><i class="fas fa-calendar-day"></i> Today's Assignments</p>
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Today's Assignments
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ todays_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                This Week
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ week_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-week fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Assignments
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Active Users
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ assignments|length|default:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h3>{{ week_count }}</h3>
-                <p class="mb-0"><i class="fas fa-calendar-week"></i> This Week</p>
+
+    <!-- Filter Options -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter"></i> Filter Assignments
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Date Range</label>
+                    <select name="date_range" class="form-select" onchange="this.form.submit()">
+                        <option value="all">All Time</option>
+                        <option value="today" {% if request.GET.date_range == 'today' %}selected{% endif %}>Today</option>
+                        <option value="week" {% if request.GET.date_range == 'week' %}selected{% endif %}>This Week</option>
+                        <option value="month" {% if request.GET.date_range == 'month' %}selected{% endif %}>This Month</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Assignment Type</label>
+                    <select name="type" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Types</option>
+                        <option value="manual" {% if request.GET.type == 'manual' %}selected{% endif %}>Manual</option>
+                        <option value="auto" {% if request.GET.type == 'auto' %}selected{% endif %}>Auto</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Assigned To</label>
+                    <select name="user" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Users</option>
+                        {% for user in sales_users %}
+                        <option value="{{ user.id }}" {% if request.GET.user == user.id|stringformat:"s" %}selected{% endif %}>
+                            {{ user.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-3 d-flex align-items-end">
+                    <a href="{% url 'forms_app:assignment_history' %}" class="btn btn-secondary w-100">
+                        <i class="fas fa-redo"></i> Reset Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Today's Assignments Highlight -->
+    {% if todays_assignments %}
+    <div class="card shadow mb-4 border-left-warning">
+        <div class="card-header bg-gradient-warning text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-bell"></i> Today's New Assignments ({{ todays_assignments|length }})
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Lead ID</th>
+                            <th>Lead Details</th>
+                            <th>Contact</th>
+                            <th>Assigned To</th>
+                            <th>Assigned By</th>
+                            <th>Type</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in todays_assignments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'forms_app:lead_detail' assignment.lead.id %}" class="btn btn-sm btn-outline-primary">
+                                    #{{ assignment.lead.id }}
+                                </a>
+                            </td>
+                            <td>
+                                <strong>{{ assignment.lead.form_data.Name|default:"Unknown" }}</strong>
+                                {% if assignment.lead.form %}
+                                <br><small class="text-muted">{{ assignment.lead.form.title }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if assignment.lead.form_data.Email %}
+                                <small><i class="fas fa-envelope text-muted"></i> {{ assignment.lead.form_data.Email }}</small><br>
+                                {% endif %}
+                                {% if assignment.lead.form_data.Phone %}
+                                <small><i class="fas fa-phone text-muted"></i> {{ assignment.lead.form_data.Phone }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-success">
+                                    <i class="fas fa-user"></i> {{ assignment.assigned_to.username }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ assignment.assigned_by.username|default:"System" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if assignment.assignment_type == 'auto' %}info{% else %}primary{% endif %}">
+                                    {{ assignment.get_assignment_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-nowrap">
+                                    <i class="fas fa-clock"></i> {{ assignment.assigned_at|date:"h:i A" }}
+                                </small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card bg-success text-white">
-            <div class="card-body">
-                <h3>{{ total_count }}</h3>
-                <p class="mb-0"><i class="fas fa-chart-line"></i> Total Assignments</p>
+    {% endif %}
+
+    <!-- Complete Assignment History -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list"></i> Complete Assignment History
+            </h5>
+            <span class="badge bg-secondary">Total: {{ assignments|length }} records</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Lead ID</th>
+                            <th>Lead Details</th>
+                            <th>Contact Information</th>
+                            <th>Assigned To</th>
+                            <th>Assigned By</th>
+                            <th>Type</th>
+                            <th>Stage</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'forms_app:lead_detail' assignment.lead.id %}" class="btn btn-sm btn-outline-secondary">
+                                    #{{ assignment.lead.id }}
+                                </a>
+                            </td>
+                            <td>
+                                <div>
+                                    <strong>{{ assignment.lead.form_data.Name|default:"Unknown Lead" }}</strong>
+                                </div>
+                                {% if assignment.lead.form %}
+                                <small class="text-muted">
+                                    <i class="fas fa-file-alt"></i> {{ assignment.lead.form.title }}
+                                </small>
+                                {% else %}
+                                <small class="badge bg-info">Manual Lead</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="small">
+                                    {% if assignment.lead.form_data.Email %}
+                                    <div><i class="fas fa-envelope text-primary"></i> {{ assignment.lead.form_data.Email }}</div>
+                                    {% endif %}
+                                    {% if assignment.lead.form_data.Phone %}
+                                    <div><i class="fas fa-phone text-success"></i> {{ assignment.lead.form_data.Phone }}</div>
+                                    {% endif %}
+                                    {% if not assignment.lead.form_data.Email and not assignment.lead.form_data.Phone %}
+                                    <span class="text-muted">No contact info</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary px-3 py-2">
+                                    <i class="fas fa-user-tie"></i> {{ assignment.assigned_to.username }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ assignment.assigned_by.username|default:"<i>System</i>" }}
+                                </small>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if assignment.assignment_type == 'auto' %}info{% else %}primary{% endif %}">
+                                    {% if assignment.assignment_type == 'auto' %}
+                                    <i class="fas fa-robot"></i>
+                                    {% else %}
+                                    <i class="fas fa-hand-pointer"></i>
+                                    {% endif %}
+                                    {{ assignment.get_assignment_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge" style="background-color: {{ assignment.lead.stage.color }};">
+                                    {{ assignment.lead.stage.name }}
+                                </span>
+                            </td>
+                            <td class="text-nowrap">
+                                <small>
+                                    <i class="fas fa-calendar"></i> {{ assignment.assigned_at|date:"d M Y" }}<br>
+                                    <i class="fas fa-clock"></i> {{ assignment.assigned_at|date:"h:i A" }}
+                                </small>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No assignment history found</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Today's Assignments -->
-{% if todays_assignments %}
-<div class="card mb-4">
-    <div class="card-header bg-warning">
-        <h5><i class="fas fa-bell"></i> Today's New Assignments</h5>
-    </div>
-    <div class="card-body">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>Lead ID</th>
-                    <th>Lead Name</th>
-                    <th>Assigned To</th>
-                    <th>Assigned By</th>
-                    <th>Type</th>
-                    <th>Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for assignment in todays_assignments %}
-                <tr>
-                    <td><a href="{% url 'forms_app:lead_detail' assignment.lead.id %}">#{{ assignment.lead.id }}</a></td>
-                    <td><strong>{{ assignment.lead.form_data.Name|default:"Unknown" }}</strong></td>
-                    <td><span class="badge bg-success">{{ assignment.assigned_to.username }}</span></td>
-                    <td>{{ assignment.assigned_by.username|default:"System" }}</td>
-                    <td><span class="badge bg-info">{{ assignment.get_assignment_type_display }}</span></td>
-                    <td><small>{{ assignment.assigned_at|date:"h:i A" }}</small></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
-{% endif %}
-
-<!-- All Assignments History -->
-<div class="card">
-    <div class="card-header">
-        <h5><i class="fas fa-list"></i> Assignment History (Last 50)</h5>
-    </div>
-    <div class="card-body">
-        <table class="table table-sm">
-            <thead>
-                <tr>
-                    <th>Lead ID</th>
-                    <th>Lead Name</th>
-                    <th>Assigned To</th>
-                    <th>Assigned By</th>
-                    <th>Type</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for assignment in assignments %}
-                <tr>
-                    <td><a href="{% url 'forms_app:lead_detail' assignment.lead.id %}">#{{ assignment.lead.id }}</a></td>
-                    <td>{{ assignment.lead.form_data.Name|default:"Unknown" }}</td>
-                    <td><span class="badge bg-secondary">{{ assignment.assigned_to.username }}</span></td>
-                    <td><small>{{ assignment.assigned_by.username|default:"System" }}</small></td>
-                    <td><span class="badge bg-light text-dark">{{ assignment.get_assignment_type_display }}</span></td>
-                    <td><small>{{ assignment.assigned_at|date:"d M Y, h:i A" }}</small></td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6" class="text-center text-muted">No assignment history</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.bg-gradient-warning {
+    background: linear-gradient(180deg, #f6c23e 10%, #dda20a 100%);
+}
+</style>
 {% endblock %}

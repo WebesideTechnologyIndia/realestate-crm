@@ -103,6 +103,7 @@ def create_user(request):
         messages.error(request, 'Access denied!')
         return redirect('dashboard_app:home')
     
+    from django.contrib.auth.models import Group
     from .forms import UserCreateForm
     
     if request.method == 'POST':
@@ -124,10 +125,10 @@ def create_user(request):
                 user.is_superuser = True
                 user.save()
             elif role == 'marketing':
-                group = Group.objects.get(name='Marketing')
+                group, created = Group.objects.get_or_create(name='Marketing')
                 user.groups.add(group)
             elif role == 'sales':
-                group = Group.objects.get(name='Sales')
+                group, created = Group.objects.get_or_create(name='Sales')
                 user.groups.add(group)
             
             messages.success(request, f'User {user.username} created successfully!')

@@ -1,0 +1,95 @@
+<!-- templates/properties_app/property_confirm_delete.html -->
+{% extends 'base.html' %}
+
+{% block title %}Delete Property - {{ property.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 mb-0 text-gray-800">
+                    <i class="fas fa-trash"></i> Delete Property
+                </h2>
+                <a href="{% url 'properties_app:property_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Properties
+                </a>
+            </div>
+
+            <div class="card shadow mb-4 border-danger">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-exclamation-triangle"></i> Confirm Deletion
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Warning!</strong> This action cannot be undone. All property data and images will be permanently deleted.
+                    </div>
+
+                    <p class="mb-3">Are you sure you want to delete the following property?</p>
+                    
+                    <div class="card mb-4">
+                        <div class="row g-0">
+                            {% if property.images.last %}
+                            <div class="col-md-4">
+                                <img src="{{ property.images.last.image.url }}" 
+                                     class="img-fluid rounded-start" 
+                                     alt="{{ property.title }}"
+                                     style="height: 200px; width: 100%; object-fit: cover;">
+                            </div>
+                            {% endif %}
+                            <div class="col-md-{% if property.images.last %}8{% else %}12{% endif %}">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ property.title }}</h5>
+                                    <p class="card-text mb-2">
+                                        <i class="fas fa-map-marker-alt text-muted"></i> {{ property.location }}
+                                    </p>
+                                    <h4 class="text-primary mb-3">₹{{ property.price|floatformat:0 }}</h4>
+                                    
+                                    <div class="d-flex gap-3 mb-2">
+                                        {% if property.bedrooms %}
+                                        <small><i class="fas fa-bed"></i> {{ property.bedrooms }} Beds</small>
+                                        {% endif %}
+                                        {% if property.bathrooms %}
+                                        <small><i class="fas fa-bath"></i> {{ property.bathrooms }} Baths</small>
+                                        {% endif %}
+                                        <small><i class="fas fa-ruler"></i> {{ property.area_sqft }} sq.ft</small>
+                                    </div>
+                                    
+                                    <p class="card-text mb-2">
+                                        <strong>Type:</strong> {{ property.get_property_type_display }}
+                                    </p>
+                                    
+                                    {% if property.is_featured %}
+                                    <span class="badge bg-warning">Featured</span>
+                                    {% endif %}
+                                    
+                                    {% if property.images.count %}
+                                    <p class="card-text text-muted mt-2">
+                                        <small><i class="fas fa-images"></i> {{ property.images.count }} image(s) will be deleted</small>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'properties_app:property_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Yes, Delete Property
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
