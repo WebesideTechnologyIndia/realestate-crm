@@ -6,27 +6,27 @@
 {% block content %}
 <div class="mb-3">
     <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back
+        <i class="fas fa-arrow-left"></i> <span class="d-none d-sm-inline">Back</span>
     </a>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-12 col-md-8 col-lg-6">
         <div class="card shadow">
             <div class="card-header bg-primary text-white">
-                <h4><i class="fas fa-plus"></i> Create New Stage</h4>
+                <h4 class="mb-0"><i class="fas fa-plus"></i> <span class="d-none d-sm-inline">Create New Stage</span><span class="d-inline d-sm-none">New Stage</span></h4>
             </div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
                     
                     <div class="mb-3">
-                        <label class="form-label">Stage Name <span class="text-danger">*</span></label>
+                        <label class="form-label"><strong>Stage Name</strong> <span class="text-danger">*</span></label>
                         <input type="text" name="name" class="form-control" placeholder="e.g., New Lead, Contacted, Site Visit" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Color <span class="text-danger">*</span></label>
+                        <label class="form-label"><strong>Color</strong> <span class="text-danger">*</span></label>
                         <select name="color" class="form-control" required>
                             <option value="primary">Blue (Primary)</option>
                             <option value="secondary">Gray (Secondary)</option>
@@ -39,14 +39,21 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Order (Display Position) <span class="text-danger">*</span></label>
+                        <label class="form-label"><strong>Order (Display Position)</strong> <span class="text-danger">*</span></label>
                         <input type="number" name="order" class="form-control" value="0" required>
-                        <small class="text-muted">Lower number appears first (e.g., 1, 2, 3...)</small>
+                        <small class="text-muted d-block mt-1">Lower number appears first (e.g., 1, 2, 3...)</small>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary btn-lg w-100">
-                        <i class="fas fa-save"></i> Create Stage
-                    </button>
+                    <hr class="my-4">
+                    
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button type="submit" class="btn btn-primary btn-lg flex-sm-fill">
+                            <i class="fas fa-save"></i> Create Stage
+                        </button>
+                        <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-secondary btn-lg flex-sm-fill d-sm-none">
+                            Cancel
+                        </a>
+                    </div>
                 </form>
             </div>
         </div>

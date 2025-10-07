@@ -1,0 +1,540 @@
+{% extends 'base.html' %}
+
+{% block title %}Meta Leads{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lead-stats {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 8px;
+        padding: 1rem;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0;
+    }
+    
+    .stat-label {
+        opacity: 0.9;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .table-actions-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: white;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .lead-row:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+    
+    .badge-imported {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+    
+    .badge-pending {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .empty-state {
+        padding: 4rem 2rem;
+    }
+    
+    .filter-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .table-responsive {
+            font-size: 0.875rem;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+        }
+        
+        .btn-sm {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="mb-1">📋 Meta Leads Dashboard</h2>
+            <p class="text-muted mb-0">Manage and import leads from your Meta campaigns</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+            <a href="{% url 'meta_integration:meta_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    {% if leads %}
+    <div class="lead-stats">
+        <div class="row g-3">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <p class="stat-number">{{ leads.count }}</p>
+                    <p class="stat-label mb-0">Total Leads</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <p class="stat-number">{{ leads|length|add:"-1"|default:"0" }}</p>
+                    <p class="stat-label mb-0">Imported</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <p class="stat-number" id="pendingCount">0</p>
+                    <p class="stat-label mb-0">Pending Import</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <p class="stat-number" id="selectedCount">0</p>
+                    <p class="stat-label mb-0">Selected</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filter-section">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Filter by Status</label>
+                <select class="form-select form-select-sm" id="statusFilter">
+                    <option value="all">All Leads</option>
+                    <option value="pending">Pending Only</option>
+                    <option value="imported">Imported Only</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Search</label>
+                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search by name, email, or phone...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Campaign</label>
+                <select class="form-select form-select-sm" id="campaignFilter">
+                    <option value="all">All Campaigns</option>
+                    {% for lead in leads %}
+                        <option value="{{ lead.campaign.id }}">{{ lead.campaign.campaign_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-outline-secondary w-100" onclick="resetFilters()">
+                    <i class="bi bi-x-circle me-1"></i>Clear Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <form method="post" action="{% url 'meta_integration:bulk_import_leads' %}" id="importForm">
+                {% csrf_token %}
+                
+                <!-- Action Bar -->
+                <div class="table-actions-bar p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <input type="checkbox" id="selectAll" class="form-check-input me-2">
+                        <label for="selectAll" class="fw-bold">Select All</label>
+                        <span class="text-muted ms-2" id="selectionInfo">(0 selected)</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success" id="importBtn" disabled>
+                            <i class="bi bi-download me-2"></i>
+                            <span id="importBtnText">Import Selected to CRM</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="leadsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="50" class="text-center">
+                                    <span class="text-muted">Select</span>
+                                </th>
+                                <th>
+                                    <i class="bi bi-person me-1"></i>Name
+                                </th>
+                                <th>
+                                    <i class="bi bi-envelope me-1"></i>Email
+                                </th>
+                                <th>
+                                    <i class="bi bi-telephone me-1"></i>Phone
+                                </th>
+                                <th>
+                                    <i class="bi bi-megaphone me-1"></i>Campaign
+                                </th>
+                                <th>
+                                    <i class="bi bi-flag me-1"></i>Status
+                                </th>
+                                <th>
+                                    <i class="bi bi-calendar me-1"></i>Date
+                                </th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lead in leads %}
+                            <tr class="lead-row" 
+                                data-status="{% if lead.is_imported %}imported{% else %}pending{% endif %}"
+                                data-campaign="{{ lead.campaign.id }}"
+                                data-search="{{ lead.name|lower }} {{ lead.email|lower }} {{ lead.phone|lower }}">
+                                <td class="text-center">
+                                    {% if not lead.is_imported %}
+                                    <input type="checkbox" 
+                                           name="lead_ids" 
+                                           value="{{ lead.id }}" 
+                                           class="form-check-input lead-checkbox">
+                                    {% else %}
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ lead.name|default:"No Name" }}</strong>
+                                </td>
+                                <td>
+                                    {% if lead.email %}
+                                        <a href="mailto:{{ lead.email }}" class="text-decoration-none">
+                                            {{ lead.email }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if lead.phone %}
+                                        <a href="tel:{{ lead.phone }}" class="text-decoration-none">
+                                            {{ lead.phone }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        {{ lead.campaign.campaign_name|truncatewords:3 }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if lead.is_imported %}
+                                        <span class="badge badge-imported">
+                                            <i class="bi bi-check-circle me-1"></i>Imported
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-pending">
+                                            <i class="bi bi-clock me-1"></i>Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ lead.created_at|date:"M d, Y" }}<br>
+                                        <span class="text-muted" style="font-size: 0.75rem;">
+                                            {{ lead.created_at|date:"H:i" }}
+                                        </span>
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    {% if lead.crm_lead %}
+                                        <a href="{% url 'forms_app:lead_detail' lead.crm_lead.id %}" 
+                                           class="btn btn-sm btn-primary"
+                                           target="_blank">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>View CRM
+                                        </a>
+                                    {% else %}
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-info" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#leadModal{{ lead.id }}">
+                                            <i class="bi bi-eye me-1"></i>Details
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <!-- Lead Detail Modal -->
+                            <div class="modal fade" id="leadModal{{ lead.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title">
+                                                <i class="bi bi-person-circle me-2"></i>
+                                                Lead Details - {{ lead.name }}
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-bordered table-hover mb-0">
+                                                    <tbody>
+                                                        {% for key, value in lead.raw_data.items %}
+                                                        <tr>
+                                                            <th class="bg-light" style="width: 35%;">
+                                                                <i class="bi bi-tag me-2"></i>{{ key|title }}
+                                                            </th>
+                                                            <td>
+                                                                <strong>{{ value|default:"-" }}</strong>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- No Results Message -->
+                <div id="noResults" class="text-center py-5" style="display: none;">
+                    <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">No Leads Found</h5>
+                    <p class="text-muted">Try adjusting your filters</p>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body empty-state text-center">
+            <i class="bi bi-inbox text-muted" style="font-size: 5rem; opacity: 0.5;"></i>
+            <h4 class="mt-4 mb-2">No Meta Leads Found</h4>
+            <p class="text-muted mb-4">Start by syncing your Meta campaigns to import leads</p>
+            <a href="{% url 'meta_integration:meta_dashboard' %}" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise me-2"></i>Go to Dashboard
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize
+    updateCounts();
+    updateImportButton();
+
+    // Select All functionality
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const visibleCheckboxes = Array.from(document.querySelectorAll('.lead-checkbox'))
+                .filter(cb => cb.closest('tr').style.display !== 'none');
+            
+            visibleCheckboxes.forEach(cb => cb.checked = this.checked);
+            updateImportButton();
+        });
+    }
+
+    // Individual checkbox change
+    document.querySelectorAll('.lead-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateImportButton();
+            
+            // Update select all checkbox
+            const allCheckboxes = document.querySelectorAll('.lead-checkbox');
+            const visibleCheckboxes = Array.from(allCheckboxes)
+                .filter(cb => cb.closest('tr').style.display !== 'none');
+            const allChecked = visibleCheckboxes.length > 0 && 
+                             visibleCheckboxes.every(cb => cb.checked);
+            
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = allChecked;
+            }
+        });
+    });
+
+    // Filters
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+    const campaignFilter = document.getElementById('campaignFilter');
+
+    if (statusFilter) {
+        statusFilter.addEventListener('change', applyFilters);
+    }
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', debounce(applyFilters, 300));
+    }
+    
+    if (campaignFilter) {
+        campaignFilter.addEventListener('change', applyFilters);
+    }
+
+    // Form submission confirmation
+    const importForm = document.getElementById('importForm');
+    if (importForm) {
+        importForm.addEventListener('submit', function(e) {
+            const count = document.querySelectorAll('.lead-checkbox:checked').length;
+            if (!confirm(`Are you sure you want to import ${count} lead(s) to CRM?`)) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+
+function updateImportButton() {
+    const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+    const importBtn = document.getElementById('importBtn');
+    const importBtnText = document.getElementById('importBtnText');
+    const selectionInfo = document.getElementById('selectionInfo');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    const count = checkedBoxes.length;
+    
+    if (importBtn) {
+        importBtn.disabled = count === 0;
+    }
+    
+    if (importBtnText) {
+        importBtnText.textContent = count > 0 
+            ? `Import ${count} Selected to CRM` 
+            : 'Import Selected to CRM';
+    }
+    
+    if (selectionInfo) {
+        selectionInfo.textContent = `(${count} selected)`;
+    }
+    
+    if (selectedCount) {
+        selectedCount.textContent = count;
+    }
+}
+
+function updateCounts() {
+    const allRows = document.querySelectorAll('.lead-row');
+    const pendingRows = Array.from(allRows).filter(row => 
+        row.dataset.status === 'pending'
+    );
+    
+    const pendingCountEl = document.getElementById('pendingCount');
+    if (pendingCountEl) {
+        pendingCountEl.textContent = pendingRows.length;
+    }
+}
+
+function applyFilters() {
+    const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+    const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+    const campaignFilter = document.getElementById('campaignFilter')?.value || 'all';
+    
+    const rows = document.querySelectorAll('.lead-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const searchData = row.dataset.search;
+        const campaign = row.dataset.campaign;
+        
+        let show = true;
+        
+        // Status filter
+        if (statusFilter !== 'all' && status !== statusFilter) {
+            show = false;
+        }
+        
+        // Search filter
+        if (searchTerm && !searchData.includes(searchTerm)) {
+            show = false;
+        }
+        
+        // Campaign filter
+        if (campaignFilter !== 'all' && campaign !== campaignFilter) {
+            show = false;
+        }
+        
+        row.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+    });
+    
+    // Show/hide no results message
+    const noResults = document.getElementById('noResults');
+    const leadsTable = document.getElementById('leadsTable');
+    
+    if (noResults && leadsTable) {
+        if (visibleCount === 0) {
+            leadsTable.style.display = 'none';
+            noResults.style.display = 'block';
+        } else {
+            leadsTable.style.display = '';
+            noResults.style.display = 'none';
+        }
+    }
+    
+    // Update counts
+    updateImportButton();
+}
+
+function resetFilters() {
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+    const campaignFilter = document.getElementById('campaignFilter');
+    
+    if (statusFilter) statusFilter.value = 'all';
+    if (searchInput) searchInput.value = '';
+    if (campaignFilter) campaignFilter.value = 'all';
+    
+    applyFilters();
+}
+
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+</script>
+{% endblock %}

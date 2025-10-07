@@ -3,37 +3,139 @@
 
 {% block title %}Admin Dashboard{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Stats Cards Mobile Optimization */
+    @media (max-width: 767px) {
+        .stats-card {
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card h2 {
+            font-size: 1.75rem;
+        }
+        
+        .stats-card .card-title {
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Mobile Table Card View */
+    @media (max-width: 767px) {
+        .desktop-table {
+            display: none;
+        }
+        
+        .mobile-lead-card {
+            display: block;
+        }
+        
+        .lead-card-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .lead-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .lead-card-id {
+            font-size: 0.875rem;
+            font-weight: bold;
+            color: #6c757d;
+        }
+        
+        .lead-card-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.25rem;
+        }
+        
+        .lead-card-email {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        
+        .lead-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+        
+        .lead-card-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .lead-card-value {
+            font-size: 0.875rem;
+            text-align: right;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .mobile-lead-card {
+            display: none;
+        }
+        
+        .desktop-table {
+            display: table;
+        }
+    }
+
+    /* Badge adjustments for mobile */
+    @media (max-width: 576px) {
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
 
 <!-- Stats Cards -->
 <div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card text-white bg-primary">
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="card text-white bg-primary stats-card">
             <div class="card-body">
                 <h5 class="card-title"><i class="fas fa-users"></i> Total Leads</h5>
                 <h2>{{ total_leads }}</h2>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-warning">
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="card text-white bg-warning stats-card">
             <div class="card-body">
                 <h5 class="card-title"><i class="fas fa-exclamation-circle"></i> Unassigned</h5>
                 <h2>{{ unassigned_leads }}</h2>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-success">
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="card text-white bg-success stats-card">
             <div class="card-body">
                 <h5 class="card-title"><i class="fas fa-home"></i> Properties</h5>
                 <h2>{{ total_properties }}</h2>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-white bg-info">
+    <div class="col-md-3 col-sm-6 col-12">
+        <div class="card text-white bg-info stats-card">
             <div class="card-body">
                 <h5 class="card-title"><i class="fas fa-file-alt"></i> Forms</h5>
                 <h2>{{ total_forms }}</h2>
@@ -45,58 +147,137 @@
 <!-- Recent Leads -->
 <div class="card">
     <div class="card-header">
-        <h5><i class="fas fa-clock"></i> Recent Leads</h5>
+        <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Leads</h5>
     </div>
     <div class="card-body">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Lead Name</th>
-                    <th>Form / Source</th>
-                    <th>Stage</th>
-                    <th>Assigned To</th>
-                    <th>Created</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for lead in recent_leads %}
-                <tr>
-                    <td><strong>#{{ lead.id }}</strong></td>
-                    <td>
-                        <strong>{{ lead.form_data.Name|default:"No Name" }}</strong><br>
+        <!-- Desktop Table View -->
+        <div class="table-responsive">
+            <table class="table table-hover desktop-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Lead Name</th>
+                        <th>Form / Source</th>
+                        <th>Stage</th>
+                        <th>Assigned To</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lead in recent_leads %}
+                    <tr>
+                        <td><strong>#{{ lead.id }}</strong></td>
+                        <td>
+                            <strong>{{ lead.form_data.Name|default:"No Name" }}</strong><br>
+                            {% if lead.form_data.Email %}
+                            <small class="text-muted">{{ lead.form_data.Email }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if lead.form %}
+                                {{ lead.form.title }}
+                            {% else %}
+                                <span class="badge bg-info">Manual Lead</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-secondary">{{ lead.get_stage_display }}</span></td>
+                        <td>
+                            {% if lead.assigned_to %}
+                                <span class="badge bg-success">{{ lead.assigned_to.username }}</span>
+                            {% else %}
+                                <span class="badge bg-warning">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ lead.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-sm btn-primary">Manage</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No leads found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-lead-card">
+            {% for lead in recent_leads %}
+            <div class="lead-card-item">
+                <div class="lead-card-header">
+                    <div>
+                        <div class="lead-card-name">
+                            {{ lead.form_data.Name|default:"No Name" }}
+                        </div>
                         {% if lead.form_data.Email %}
-                        <small class="text-muted">{{ lead.form_data.Email }}</small>
+                        <div class="lead-card-email">
+                            <i class="fas fa-envelope"></i> {{ lead.form_data.Email }}
+                        </div>
                         {% endif %}
-                    </td>
-                    <td>
+                    </div>
+                    <span class="lead-card-id">#{{ lead.id }}</span>
+                </div>
+                
+                <div class="lead-card-row">
+                    <span class="lead-card-label">
+                        <i class="fas fa-file-alt"></i> Source
+                    </span>
+                    <span class="lead-card-value">
                         {% if lead.form %}
                             {{ lead.form.title }}
                         {% else %}
                             <span class="badge bg-info">Manual Lead</span>
                         {% endif %}
-                    </td>
-                    <td><span class="badge bg-secondary">{{ lead.get_stage_display }}</span></td>
-                    <td>
+                    </span>
+                </div>
+                
+                <div class="lead-card-row">
+                    <span class="lead-card-label">
+                        <i class="fas fa-layer-group"></i> Stage
+                    </span>
+                    <span class="lead-card-value">
+                        <span class="badge bg-secondary">{{ lead.get_stage_display }}</span>
+                    </span>
+                </div>
+                
+                <div class="lead-card-row">
+                    <span class="lead-card-label">
+                        <i class="fas fa-user"></i> Assigned To
+                    </span>
+                    <span class="lead-card-value">
                         {% if lead.assigned_to %}
                             <span class="badge bg-success">{{ lead.assigned_to.username }}</span>
                         {% else %}
                             <span class="badge bg-warning">Unassigned</span>
                         {% endif %}
-                    </td>
-                    <td>{{ lead.created_at|date:"d M Y" }}</td>
-                    <td>
-                        <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-sm btn-primary">Manage</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="7" class="text-center text-muted">No leads found</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    </span>
+                </div>
+                
+                <div class="lead-card-row">
+                    <span class="lead-card-label">
+                        <i class="fas fa-calendar"></i> Created
+                    </span>
+                    <span class="lead-card-value">
+                        {{ lead.created_at|date:"d M Y" }}
+                    </span>
+                </div>
+                
+                <div class="lead-card-row" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #e9ecef;">
+                    <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-cog"></i> Manage Lead
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p>No leads found</p>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 </div>
 {% endblock %}

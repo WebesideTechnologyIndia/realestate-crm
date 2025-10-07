@@ -1,95 +1,537 @@
-<!-- templates/properties_app/property_confirm_delete.html -->
 {% extends 'base.html' %}
 
 {% block title %}Delete Property - {{ property.title }}{% endblock %}
 
+{% block extra_css %}
+<style>
+    .delete-page {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .delete-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .danger-card {
+        border: 2px solid #dc3545;
+        border-radius: 16px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideIn 0.4s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .danger-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .danger-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+    
+    .warning-alert {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-left: 5px solid #ffc107;
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .property-preview-card {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .property-preview-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .property-image {
+        height: 250px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .property-preview-card:hover .property-image {
+        transform: scale(1.05);
+    }
+    
+    .property-details {
+        padding: 1.5rem;
+    }
+    
+    .property-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 0.75rem;
+    }
+    
+    .property-location {
+        color: #6c757d;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .property-price {
+        font-size: 2rem;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+    
+    .property-features {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #495057;
+        font-weight: 500;
+    }
+    
+    .feature-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.875rem;
+    }
+    
+    .badge-featured {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .image-count-badge {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-top: 2px solid #e9ecef;
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        padding: 0.875rem;
+        font-weight: 600;
+        border-radius: 8px;
+        background: white;
+        border: 2px solid #6c757d;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-cancel:hover {
+        background: #6c757d;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+    
+    .btn-delete {
+        flex: 1;
+        padding: 0.875rem;
+        font-weight: 600;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-delete:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+    
+    .back-button {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .back-button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .page-header {
+        color: white;
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .confirmation-text {
+        font-size: 1.1rem;
+        color: #495057;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        background: #e7f3ff;
+        border-left: 4px solid #0066cc;
+        border-radius: 4px;
+    }
+    
+    @media (max-width: 768px) {
+        .property-features {
+            gap: 1rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .property-price {
+            font-size: 1.5rem;
+        }
+        
+        .property-title {
+            font-size: 1.25rem;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+        }
+    }
+    
+    .property-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .meta-item {
+        padding: 0.75rem;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+    
+    .meta-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+    }
+    
+    .meta-value {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
-        <div class="col-12 col-md-8 col-lg-6 mx-auto">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="h3 mb-0 text-gray-800">
-                    <i class="fas fa-trash"></i> Delete Property
-                </h2>
-                <a href="{% url 'properties_app:property_list' %}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Back to Properties
+<div class="delete-page">
+    <div class="container-fluid px-4">
+        <div class="delete-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-title">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>Delete Property</span>
+                </div>
+                <a href="{% url 'properties_app:property_list' %}" class="back-button">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Properties
                 </a>
             </div>
 
-            <div class="card shadow mb-4 border-danger">
-                <div class="card-header py-3 bg-danger text-white">
-                    <h6 class="m-0 font-weight-bold">
-                        <i class="fas fa-exclamation-triangle"></i> Confirm Deletion
-                    </h6>
+            <!-- Main Danger Card -->
+            <div class="danger-card">
+                <!-- Danger Header -->
+                <div class="danger-header">
+                    <div class="danger-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-1">Confirm Deletion</h4>
+                        <p class="mb-0 opacity-75">This action is permanent and cannot be reversed</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="alert alert-warning" role="alert">
-                        <i class="fas fa-exclamation-circle"></i>
-                        <strong>Warning!</strong> This action cannot be undone. All property data and images will be permanently deleted.
+
+                <!-- Warning Alert -->
+                <div class="p-4">
+                    <div class="warning-alert">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="fas fa-exclamation-circle" style="font-size: 1.5rem; color: #856404;"></i>
+                            <div>
+                                <strong style="color: #856404;">Warning!</strong>
+                                <p class="mb-0 mt-1" style="color: #856404;">
+                                    This action cannot be undone. All property data, images, and associated records will be permanently deleted from the system.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <p class="mb-3">Are you sure you want to delete the following property?</p>
-                    
-                    <div class="card mb-4">
-                        <div class="row g-0">
-                            {% if property.images.last %}
-                            <div class="col-md-4">
-                                <img src="{{ property.images.last.image.url }}" 
-                                     class="img-fluid rounded-start" 
-                                     alt="{{ property.title }}"
-                                     style="height: 200px; width: 100%; object-fit: cover;">
+                    <!-- Confirmation Text -->
+                    <div class="confirmation-text">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Are you sure you want to delete the following property?</strong>
+                    </div>
+
+                    <!-- Property Preview -->
+                    <div class="property-preview-card">
+                        {% if property.images.last %}
+                        <div style="overflow: hidden;">
+                            <img src="{{ property.images.last.image.url }}" 
+                                 class="property-image" 
+                                 alt="{{ property.title }}">
+                        </div>
+                        {% endif %}
+                        
+                        <div class="property-details">
+                            <h2 class="property-title">{{ property.title }}</h2>
+                            
+                            <div class="property-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ property.location }}</span>
                             </div>
-                            {% endif %}
-                            <div class="col-md-{% if property.images.last %}8{% else %}12{% endif %}">
-                                <div class="card-body">
-                                    <h5 class="card-title">{{ property.title }}</h5>
-                                    <p class="card-text mb-2">
-                                        <i class="fas fa-map-marker-alt text-muted"></i> {{ property.location }}
-                                    </p>
-                                    <h4 class="text-primary mb-3">₹{{ property.price|floatformat:0 }}</h4>
-                                    
-                                    <div class="d-flex gap-3 mb-2">
-                                        {% if property.bedrooms %}
-                                        <small><i class="fas fa-bed"></i> {{ property.bedrooms }} Beds</small>
-                                        {% endif %}
-                                        {% if property.bathrooms %}
-                                        <small><i class="fas fa-bath"></i> {{ property.bathrooms }} Baths</small>
-                                        {% endif %}
-                                        <small><i class="fas fa-ruler"></i> {{ property.area_sqft }} sq.ft</small>
+                            
+                            <div class="property-price">
+                                ₹{{ property.price|floatformat:0|default:"Not specified" }}
+                            </div>
+                            
+                            <!-- Property Features -->
+                            <div class="property-features">
+                                {% if property.bedrooms %}
+                                <div class="feature-item">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-bed"></i>
                                     </div>
-                                    
-                                    <p class="card-text mb-2">
-                                        <strong>Type:</strong> {{ property.get_property_type_display }}
-                                    </p>
-                                    
-                                    {% if property.is_featured %}
-                                    <span class="badge bg-warning">Featured</span>
-                                    {% endif %}
-                                    
-                                    {% if property.images.count %}
-                                    <p class="card-text text-muted mt-2">
-                                        <small><i class="fas fa-images"></i> {{ property.images.count }} image(s) will be deleted</small>
-                                    </p>
-                                    {% endif %}
+                                    <span>{{ property.bedrooms }} Bedrooms</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if property.bathrooms %}
+                                <div class="feature-item">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-bath"></i>
+                                    </div>
+                                    <span>{{ property.bathrooms }} Bathrooms</span>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="feature-item">
+                                    <div class="feature-icon">
+                                        <i class="fas fa-ruler-combined"></i>
+                                    </div>
+                                    <span>{{ property.area_sqft|default:"N/A" }} sq.ft</span>
                                 </div>
                             </div>
+                            
+                            <!-- Property Meta -->
+                            <div class="property-meta">
+                                <div class="meta-item">
+                                    <div class="meta-label">Property Type</div>
+                                    <div class="meta-value">
+                                        <i class="fas fa-building me-1"></i>
+                                        {{ property.get_property_type_display }}
+                                    </div>
+                                </div>
+                                
+                                {% if property.images.count %}
+                                <div class="meta-item">
+                                    <div class="meta-label">Images to Delete</div>
+                                    <div class="meta-value">
+                                        <i class="fas fa-images me-1"></i>
+                                        {{ property.images.count }} image(s)
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if property.created_at %}
+                                <div class="meta-item">
+                                    <div class="meta-label">Created Date</div>
+                                    <div class="meta-value">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ property.created_at|date:"M d, Y" }}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Badges -->
+                            <div class="mt-3 d-flex gap-2 flex-wrap">
+                                {% if property.is_featured %}
+                                <span class="badge-featured">
+                                    <i class="fas fa-star"></i>
+                                    Featured Property
+                                </span>
+                                {% endif %}
+                                
+                                {% if property.images.count %}
+                                <span class="image-count-badge">
+                                    <i class="fas fa-images"></i>
+                                    {{ property.images.count }} Image{{ property.images.count|pluralize }}
+                                </span>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
-
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="d-flex gap-2 justify-content-end">
-                            <a href="{% url 'properties_app:property_list' %}" class="btn btn-secondary">
-                                <i class="fas fa-times"></i> Cancel
-                            </a>
-                            <button type="submit" class="btn btn-danger">
-                                <i class="fas fa-trash"></i> Yes, Delete Property
-                            </button>
-                        </div>
-                    </form>
                 </div>
+
+                <!-- Action Buttons -->
+                <form method="post" id="deleteForm">
+                    {% csrf_token %}
+                    <div class="action-buttons">
+                        <a href="{% url 'properties_app:property_list' %}" class="btn-cancel">
+                            <i class="fas fa-times me-2"></i>
+                            Cancel & Go Back
+                        </a>
+                        <button type="submit" class="btn-delete" id="deleteButton">
+                            <i class="fas fa-trash-alt me-2"></i>
+                            Yes, Delete Property Forever
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteForm = document.getElementById('deleteForm');
+    const deleteButton = document.getElementById('deleteButton');
+    
+    deleteForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Disable button to prevent double submission
+        deleteButton.disabled = true;
+        deleteButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deleting...';
+        
+        // Confirmation dialog
+        const propertyTitle = "{{ property.title|escapejs }}";
+        const confirmed = confirm(
+            `⚠️ FINAL CONFIRMATION\n\n` +
+            `You are about to permanently delete:\n"${propertyTitle}"\n\n` +
+            `This will delete:\n` +
+            `• All property details\n` +
+            `• {{ property.images.count }} image(s)\n` +
+            `• All associated data\n\n` +
+            `This action CANNOT be undone!\n\n` +
+            `Type DELETE to confirm, or click Cancel to go back.`
+        );
+        
+        if (confirmed) {
+            // Show loading state
+            deleteButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deleting Property...';
+            
+            // Submit the form
+            setTimeout(() => {
+                deleteForm.submit();
+            }, 500);
+        } else {
+            // Re-enable button if user cancels
+            deleteButton.disabled = false;
+            deleteButton.innerHTML = '<i class="fas fa-trash-alt me-2"></i>Yes, Delete Property Forever';
+        }
+    });
+    
+    // Add keyboard shortcut ESC to go back
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            window.location.href = "{% url 'properties_app:property_list' %}";
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -1,5 +1,6 @@
 <!-- templates/properties_app/property_list.html -->
 {% extends 'base.html' %}
+{% load humanize %}
 
 {% block title %}Properties Management{% endblock %}
 
@@ -13,50 +14,87 @@
 
 <div class="row">
     {% for property in properties %}
-    <div class="col-md-4 mb-4">
-        <div class="card h-100">
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm hover-shadow transition">
             {% if property.images.last %}
-            <img src="{{ property.images.last.image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+            <img src="{{ property.images.last.image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 250px; object-fit: cover;">
             {% else %}
-            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
-                <i class="fas fa-home fa-3x text-white"></i>
+            <div class="card-img-top bg-gradient d-flex align-items-center justify-content-center" style="height: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-home fa-4x text-white opacity-75"></i>
             </div>
             {% endif %}
             
-            <div class="card-body">
-                <h5 class="card-title">{{ property.title }}</h5>
-                <p class="card-text text-muted">{{ property.location }}</p>
-                <h4 class="text-primary">₹{{ property.price|floatformat:0 }}</h4>
+            {% if property.is_featured %}
+            <div class="position-absolute top-0 end-0 m-3">
+                <span class="badge bg-warning text-dark px-3 py-2">
+                    <i class="fas fa-star"></i> Featured
+                </span>
+            </div>
+            {% endif %}
+            
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title fw-bold mb-2">{{ property.title }}</h5>
+                <p class="card-text text-muted mb-2">
+                    <i class="fas fa-map-marker-alt text-danger"></i> {{ property.location }}
+                </p>
+                <h3 class="text-primary fw-bold mb-3">₹{{ property.price|floatformat:0|intcomma }}</h3>
                 
-                <div class="d-flex gap-3 mb-3">
+                <div class="d-flex justify-content-between mb-3 text-muted small">
                     {% if property.bedrooms %}
-                    <small><i class="fas fa-bed"></i> {{ property.bedrooms }} Beds</small>
+                    <div class="text-center">
+                        <i class="fas fa-bed d-block mb-1"></i>
+                        <span>{{ property.bedrooms }} Bed{{ property.bedrooms|pluralize }}</span>
+                    </div>
                     {% endif %}
                     {% if property.bathrooms %}
-                    <small><i class="fas fa-bath"></i> {{ property.bathrooms }} Baths</small>
+                    <div class="text-center">
+                        <i class="fas fa-bath d-block mb-1"></i>
+                        <span>{{ property.bathrooms }} Bath{{ property.bathrooms|pluralize }}</span>
+                    </div>
                     {% endif %}
-                    <small><i class="fas fa-ruler"></i> {{ property.area_sqft }} sq.ft</small>
+                    <div class="text-center">
+                        <i class="fas fa-ruler-combined d-block mb-1"></i>
+                        <span>{{ property.area_sqft }} sqft</span>
+                    </div>
                 </div>
                 
-                {% if property.is_featured %}
-                <span class="badge bg-warning mb-2">Featured</span>
-                {% endif %}
-            </div>
-            
-            <div class="card-footer bg-transparent">
-                <a href="{% url 'properties_app:property_edit' property.id %}" class="btn btn-sm btn-warning">
-                    <i class="fas fa-edit"></i> Edit
-                </a>
-                <a href="{% url 'properties_app:property_delete' property.id %}" class="btn btn-sm btn-danger">
-                    <i class="fas fa-trash"></i> Delete
-                </a>
+                <div class="mt-auto">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'properties_app:property_edit' property.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'properties_app:property_delete' property.id %}" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to delete this property?');">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     {% empty %}
     <div class="col-12">
-        <p class="text-center text-muted">No properties found. Add your first property!</p>
+        <div class="text-center py-5">
+            <i class="fas fa-home fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No properties found</h4>
+            <p class="text-muted mb-4">Start by adding your first property!</p>
+            <a href="{% url 'properties_app:property_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> Add Property
+            </a>
+        </div>
     </div>
     {% endfor %}
 </div>
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+    .transition {
+        transition: all 0.3s ease;
+    }
+</style>
 {% endblock %}

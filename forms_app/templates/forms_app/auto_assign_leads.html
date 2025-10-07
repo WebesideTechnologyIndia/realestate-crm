@@ -6,38 +6,38 @@
 {% block content %}
 <div class="mb-3">
     <a href="{% url 'forms_app:admin_leads' %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Leads
+        <i class="fas fa-arrow-left"></i> <span class="d-none d-sm-inline">Back to Leads</span>
     </a>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-md-8">
+    <div class="col-12 col-lg-10 col-xl-8">
         <div class="card shadow">
             <div class="card-header bg-primary text-white">
-                <h4><i class="fas fa-random"></i> Auto Assign Leads (Round Robin)</h4>
+                <h4 class="mb-0"><i class="fas fa-random"></i> <span class="d-none d-sm-inline">Auto Assign Leads</span><span class="d-inline d-sm-none">Auto Assign</span> (Round Robin)</h4>
             </div>
             <div class="card-body">
                 <!-- Info Alert -->
                 <div class="alert alert-info">
                     <h5><i class="fas fa-info-circle"></i> How it works:</h5>
-                    <p class="mb-0">Round Robin assignment distributes leads equally among all active sales agents. Each agent will receive approximately the same number of leads.</p>
+                    <p class="mb-0 small">Round Robin assignment distributes leads equally among all active sales agents. Each agent will receive approximately the same number of leads.</p>
                 </div>
 
                 <!-- Stats -->
-                <div class="row mb-4">
-                    <div class="col-md-6">
+                <div class="row mb-4 g-3">
+                    <div class="col-12 col-sm-6">
                         <div class="card bg-warning text-white">
-                            <div class="card-body text-center">
-                                <h2>{{ unassigned_count }}</h2>
-                                <p class="mb-0">Unassigned Leads</p>
+                            <div class="card-body text-center py-3">
+                                <h2 class="mb-1">{{ unassigned_count }}</h2>
+                                <p class="mb-0 small">Unassigned Leads</p>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12 col-sm-6">
                         <div class="card bg-success text-white">
-                            <div class="card-body text-center">
-                                <h2>{{ sales_users.count }}</h2>
-                                <p class="mb-0">Active Sales Agents</p>
+                            <div class="card-body text-center py-3">
+                                <h2 class="mb-1">{{ sales_users.count }}</h2>
+                                <p class="mb-0 small">Active Sales Agents</p>
                             </div>
                         </div>
                     </div>
@@ -47,27 +47,32 @@
                 <!-- Distribution Preview -->
                 <div class="card mb-4">
                     <div class="card-header">
-                        <h5>Distribution Preview</h5>
+                        <h5 class="mb-0">Distribution Preview</h5>
                     </div>
-                    <div class="card-body">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Sales Agent</th>
-                                    <th>Email</th>
-                                    <th>Will Receive</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for user, count in distribution.items %}
-                                <tr>
-                                    <td><strong>{{ user }}</strong></td>
-                                    <td><small>{{ count }} leads</small></td>
-                                    <td><span class="badge bg-primary">{{ count }} leads</span></td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-3">Sales Agent</th>
+                                        <th class="d-none d-md-table-cell">Email</th>
+                                        <th class="pe-3">Will Receive</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user, count in distribution.items %}
+                                    <tr>
+                                        <td class="ps-3">
+                                            <strong class="d-block">{{ user }}</strong>
+                                            <small class="text-muted d-md-none">{{ user.email }}</small>
+                                        </td>
+                                        <td class="d-none d-md-table-cell"><small class="text-muted">{{ user.email }}</small></td>
+                                        <td class="pe-3"><span class="badge bg-primary">{{ count }} leads</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -75,7 +80,8 @@
                 <form method="post">
                     {% csrf_token %}
                     <div class="alert alert-warning">
-                        <strong>⚠️ Confirmation Required:</strong> This will automatically assign {{ unassigned_count }} leads to {{ sales_users.count }} sales agents. This action cannot be undone!
+                        <strong class="d-block mb-1">⚠️ Confirmation Required:</strong> 
+                        <span class="small">This will automatically assign {{ unassigned_count }} leads to {{ sales_users.count }} sales agents. This action cannot be undone!</span>
                     </div>
                     <button type="submit" class="btn btn-success btn-lg w-100">
                         <i class="fas fa-check"></i> Confirm & Auto Assign Leads
@@ -85,14 +91,14 @@
                 {% elif sales_users.count == 0 %}
                 <div class="alert alert-danger">
                     <h5>No Sales Agents Found!</h5>
-                    <p>Please create sales users first before auto-assigning leads.</p>
-                    <a href="{% url 'dashboard_app:create_user' %}" class="btn btn-primary">Create Sales User</a>
+                    <p class="small mb-3">Please create sales users first before auto-assigning leads.</p>
+                    <a href="{% url 'dashboard_app:create_user' %}" class="btn btn-primary w-100 w-sm-auto">Create Sales User</a>
                 </div>
 
                 {% elif unassigned_count == 0 %}
                 <div class="alert alert-success">
                     <h5>All Leads Assigned!</h5>
-                    <p>There are no unassigned leads at the moment.</p>
+                    <p class="mb-0 small">There are no unassigned leads at the moment.</p>
                 </div>
                 {% endif %}
             </div>

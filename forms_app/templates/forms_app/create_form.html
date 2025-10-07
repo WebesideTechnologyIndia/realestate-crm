@@ -4,31 +4,43 @@
 {% block title %}Create Form{% endblock %}
 
 {% block content %}
-<h2 class="mb-4"><i class="fas fa-plus"></i> Create New Form</h2>
+<div class="mb-3">
+    <a href="{% url 'forms_app:marketing_dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> <span class="d-none d-sm-inline">Back</span>
+    </a>
+</div>
 
-<div class="card">
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label class="form-label">Form Title</label>
-                <input type="text" name="title" class="form-control" placeholder="e.g., Contact Us Form" required>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+        <h2 class="mb-4"><i class="fas fa-plus"></i> <span class="d-none d-sm-inline">Create New Form</span><span class="d-inline d-sm-none">New Form</span></h2>
+
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Form Title</strong> <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Contact Us Form" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Description</strong></label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Form description (optional)"></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> <span class="small">Default fields (Name, Email, Phone) will be added automatically. You can customize them in the next step.</span>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <button type="submit" class="btn btn-primary btn-lg flex-sm-fill">
+                            <i class="fas fa-save"></i> <span class="d-none d-sm-inline">Create & Edit Fields</span><span class="d-inline d-sm-none">Create Form</span>
+                        </button>
+                        <a href="{% url 'forms_app:marketing_dashboard' %}" class="btn btn-secondary btn-lg flex-sm-fill">Cancel</a>
+                    </div>
+                </form>
             </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Description</label>
-                <textarea name="description" class="form-control" rows="3" placeholder="Form description (optional)"></textarea>
-            </div>
-            
-            <div class="alert alert-info">
-                <i class="fas fa-info-circle"></i> Default fields (Name, Email, Phone) will be added automatically. You can customize them in the next step.
-            </div>
-            
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i> Create & Edit Fields
-            </button>
-            <a href="{% url 'forms_app:marketing_dashboard' %}" class="btn btn-secondary">Cancel</a>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

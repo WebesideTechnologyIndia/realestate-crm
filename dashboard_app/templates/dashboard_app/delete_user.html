@@ -4,24 +4,75 @@
 {% block title %}Delete User{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card shadow">
-            <div class="card-body text-center">
-                <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
-                <h4>Delete User?</h4>
-                <p class="text-muted">Are you sure you want to delete user <strong>{{ user_to_delete.username }}</strong>?</p>
-                <p class="text-danger"><small>This action cannot be undone!</small></p>
-                
-                <form method="post" class="d-inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash"></i> Yes, Delete
-                    </button>
-                </form>
-                <a href="{% url 'dashboard_app:manage_users' %}" class="btn btn-secondary">Cancel</a>
+<div class="container-fluid px-3 px-md-4 py-3 py-md-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-4 p-md-5">
+                    <!-- Warning Icon -->
+                    <div class="mb-3 mb-md-4">
+                        <i class="fas fa-exclamation-triangle text-danger" style="font-size: 3rem;"></i>
+                    </div>
+                    
+                    <!-- Title -->
+                    <h4 class="h5 h-md-4 mb-3 fw-bold">Delete User?</h4>
+                    
+                    <!-- Description -->
+                    <p class="text-muted mb-2 fs-6">
+                        Are you sure you want to delete user<br class="d-none d-sm-inline">
+                        <strong>{{ user_to_delete.username }}</strong>?
+                    </p>
+                    
+                    <!-- Warning Message -->
+                    <p class="text-danger mb-4">
+                        <small><i class="fas fa-info-circle"></i> This action cannot be undone!</small>
+                    </p>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-grid d-sm-flex gap-2 justify-content-sm-center">
+                        <form method="post" class="w-100 w-sm-auto">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger w-100 px-4">
+                                <i class="fas fa-trash me-1"></i> Yes, Delete
+                            </button>
+                        </form>
+                        <a href="{% url 'dashboard_app:manage_users' %}" class="btn btn-secondary w-100 w-sm-auto px-4">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    /* Responsive adjustments */
+    @media (max-width: 576px) {
+        .card-body {
+            padding: 1.5rem !important;
+        }
+        
+        .fas.fa-exclamation-triangle {
+            font-size: 2.5rem !important;
+        }
+        
+        h4 {
+            font-size: 1.25rem !important;
+        }
+    }
+    
+    /* Button hover effects */
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+        transition: all 0.3s ease;
+    }
+</style>
 {% endblock %}

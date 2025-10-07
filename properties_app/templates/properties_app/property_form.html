@@ -1,101 +1,794 @@
-<!-- templates/properties_app/property_form.html -->
 {% extends 'base.html' %}
 
 {% block title %}{{ action }} Property{% endblock %}
 
-{% block content %}
-<h2 class="mb-4"><i class="fas fa-home"></i> {{ action }} Property</h2>
+{% block extra_css %}
+<style>
+    .property-form-page {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    .form-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        color: white;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .page-subtitle {
+        opacity: 0.9;
+        margin-top: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: slideIn 0.4s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .form-section {
+        padding: 2rem;
+    }
+    
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .section-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin: 0;
+    }
+    
+    .section-subtitle {
+        color: #6c757d;
+        font-size: 0.875rem;
+        margin: 0;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .required-star {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 0.75rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .input-group-icon {
+        position: relative;
+    }
+    
+    .input-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        pointer-events: none;
+    }
+    
+    .input-group-icon .form-control {
+        padding-left: 2.5rem;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    
+    .feature-card {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    
+    .feature-card .form-label {
+        margin-bottom: 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .image-upload-zone {
+        border: 3px dashed #667eea;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+    
+    .image-upload-zone:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-color: #764ba2;
+    }
+    
+    .upload-icon {
+        font-size: 4rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+    
+    .upload-text {
+        font-size: 1.125rem;
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .upload-hint {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+    
+    #imageInput {
+        display: none;
+    }
+    
+    .image-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .image-preview-item {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .image-preview-item:hover {
+        transform: scale(1.05);
+    }
+    
+    .image-preview-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .remove-image-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .remove-image-btn:hover {
+        background: #dc3545;
+        transform: scale(1.1);
+    }
+    
+    .existing-images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+    
+    .existing-image-item {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .existing-image-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .existing-badge {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        background: rgba(17, 153, 142, 0.9);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .featured-toggle {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        color: white;
+    }
+    
+    .featured-toggle .form-check-input {
+        width: 48px;
+        height: 24px;
+        cursor: pointer;
+    }
+    
+    .featured-toggle .form-check-label {
+        color: white;
+        font-weight: 600;
+        font-size: 1.125rem;
+        cursor: pointer;
+    }
+    
+    .featured-description {
+        opacity: 0.9;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+    
+    .action-bar {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-top: 2px solid #e9ecef;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+    
+    .btn-save {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        border: none;
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        color: white;
+    }
+    
+    .btn-cancel {
+        background: white;
+        color: #6c757d;
+        border: 2px solid #6c757d;
+        padding: 0.875rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+    
+    .btn-cancel:hover {
+        background: #6c757d;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 0.75rem;
+        border-radius: 8px;
+        border-left: 4px solid #dc3545;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+    }
+    
+    .char-counter {
+        font-size: 0.875rem;
+        color: #6c757d;
+        text-align: right;
+        margin-top: 0.25rem;
+    }
+    
+    @media (max-width: 768px) {
+        .page-title {
+            font-size: 1.75rem;
+        }
+        
+        .form-section {
+            padding: 1.5rem;
+        }
+        
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-bar {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
 
-<div class="card">
-    <div class="card-body">
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Title <span class="text-danger">*</span></label>
-                    {{ form.title }}
-                </div>
-                
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Property Type <span class="text-danger">*</span></label>
-                    {{ form.property_type }}
-                </div>
-                
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Price (₹) <span class="text-danger">*</span></label>
-                    <input type="number" 
-                           name="price" 
-                           class="form-control" 
-                           value="{{ form.price.value|default:'' }}" 
-                           required 
-                           min="0" 
-                           step="0.01"
-                           placeholder="Enter price">
-                    {% if form.price.errors %}
-                        <div class="text-danger small mt-1">{{ form.price.errors }}</div>
+{% block content %}
+<div class="property-form-page">
+    <div class="container-fluid px-4">
+        <div class="form-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="fas fa-home"></i>
+                    <span>{{ action }} Property</span>
+                </h1>
+                <p class="page-subtitle">
+                    {% if action == "Add" %}
+                        Fill in the details below to add a new property to your listings
+                    {% else %}
+                        Update property information and manage images
                     {% endif %}
-                </div>
+                </p>
             </div>
-            
-            <div class="row">
-                <div class="col-md-12 mb-3">
-                    <label class="form-label">Location <span class="text-danger">*</span></label>
-                    {{ form.location }}
-                </div>
-            </div>
-            
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Bedrooms</label>
-                    {{ form.bedrooms }}
-                </div>
-                
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Bathrooms</label>
-                    {{ form.bathrooms }}
-                </div>
-                
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Area (sq.ft)</label>
-                    {{ form.area_sqft }}
-                </div>
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Description</label>
-                {{ form.description }}
-            </div>
-            
-            <div class="mb-3">
-                <label class="form-label">Property Images</label>
-                <input type="file" name="images" class="form-control" multiple accept="image/*">
-                <small class="text-muted">You can select multiple images</small>
-            </div>
-            
-            {% if property %}
-            <div class="mb-3">
-                <label class="form-label">Existing Images</label>
-                <div class="row">
-                    {% for img in property.images.all %}
-                    <div class="col-md-2">
-                        <img src="{{ img.image.url }}" class="img-thumbnail" alt="Property">
+
+            <!-- Form Card -->
+            <div class="form-card">
+                <form method="post" enctype="multipart/form-data" id="propertyForm">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Basic Information</h3>
+                                <p class="section-subtitle">Essential property details and identification</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">
+                                    <i class="fas fa-heading"></i>
+                                    Property Title 
+                                    <span class="required-star">*</span>
+                                </label>
+                                {{ form.title }}
+                                <div class="char-counter" id="titleCounter">0 / 200 characters</div>
+                                {% if form.title.errors %}
+                                    <div class="error-message">{{ form.title.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <i class="fas fa-building"></i>
+                                    Property Type 
+                                    <span class="required-star">*</span>
+                                </label>
+                                {{ form.property_type }}
+                                {% if form.property_type.errors %}
+                                    <div class="error-message">{{ form.property_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-12">
+                                <label class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Location 
+                                    <span class="required-star">*</span>
+                                </label>
+                                {{ form.location }}
+                                {% if form.location.errors %}
+                                    <div class="error-message">{{ form.location.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mt-3">
+                            <div class="col-md-12">
+                                <label class="form-label">
+                                    <i class="fas fa-rupee-sign"></i>
+                                    Price (₹) 
+                                    <span class="required-star">*</span>
+                                </label>
+                                <div class="input-group-icon">
+                                    <span class="input-icon">₹</span>
+                                    <input type="number" 
+                                           name="price" 
+                                           class="form-control" 
+                                           value="{{ form.price.value|default:'' }}" 
+                                           required 
+                                           min="0" 
+                                           step="0.01"
+                                           placeholder="Enter property price"
+                                           id="priceInput">
+                                </div>
+                                <div class="char-counter" id="priceDisplay"></div>
+                                {% if form.price.errors %}
+                                    <div class="error-message">{{ form.price.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
-                    {% endfor %}
-                </div>
+
+                    <!-- Property Features Section -->
+                    <div class="form-section" style="background: #f8f9fa;">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-th-large"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Property Features</h3>
+                                <p class="section-subtitle">Specifications and amenities</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <label class="form-label">
+                                    <i class="fas fa-bed"></i>
+                                    Bedrooms
+                                </label>
+                                {{ form.bedrooms }}
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label class="form-label">
+                                    <i class="fas fa-bath"></i>
+                                    Bathrooms
+                                </label>
+                                {{ form.bathrooms }}
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label class="form-label">
+                                    <i class="fas fa-ruler-combined"></i>
+                                    Area (sq.ft)
+                                </label>
+                                {{ form.area_sqft }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-align-left"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Property Description</h3>
+                                <p class="section-subtitle">Detailed information about the property</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="form-label">
+                                <i class="fas fa-file-alt"></i>
+                                Description
+                            </label>
+                            {{ form.description }}
+                            <div class="char-counter" id="descCounter">0 characters</div>
+                        </div>
+                    </div>
+
+                    <!-- Images Section -->
+                    <div class="form-section" style="background: #f8f9fa;">
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-images"></i>
+                            </div>
+                            <div>
+                                <h3 class="section-title">Property Images</h3>
+                                <p class="section-subtitle">Upload high-quality images of your property</p>
+                            </div>
+                        </div>
+                        
+                        <div class="image-upload-zone" onclick="document.getElementById('imageInput').click()">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <p class="upload-text">Click to upload images</p>
+                            <p class="upload-hint">or drag and drop images here</p>
+                            <p class="upload-hint">Supports: JPG, PNG, GIF (Max 5MB each)</p>
+                        </div>
+                        
+                        <input type="file" 
+                               name="images" 
+                               id="imageInput" 
+                               class="form-control" 
+                               multiple 
+                               accept="image/*">
+                        
+                        <div id="imagePreviewContainer" class="image-preview-grid"></div>
+                        
+                        {% if property and property.images.all %}
+                        <div class="mt-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-image me-2"></i>
+                                Existing Images ({{ property.images.count }})
+                            </h5>
+                            <div class="existing-images-grid">
+                                {% for img in property.images.all %}
+                                <div class="existing-image-item">
+                                    <img src="{{ img.image.url }}" alt="Property Image">
+                                    <span class="existing-badge">
+                                        <i class="fas fa-check-circle me-1"></i>Saved
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Featured Section -->
+                    <div class="form-section">
+                        <div class="featured-toggle">
+                            <div class="form-check d-flex align-items-center gap-3">
+                                {{ form.is_featured }}
+                                <label class="form-check-label flex-grow-1" for="{{ form.is_featured.id_for_label }}">
+                                    <i class="fas fa-star me-2"></i>
+                                    Featured Property
+                                </label>
+                            </div>
+                            <p class="featured-description mb-0">
+                                Featured properties appear first in listings and get more visibility
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="action-bar">
+                        <a href="{% url 'properties_app:property_list' %}" class="btn-cancel">
+                            <i class="fas fa-times"></i>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-save"></i>
+                            Save Property
+                        </button>
+                    </div>
+                </form>
             </div>
-            {% endif %}
-            
-            <div class="mb-3 form-check">
-                {{ form.is_featured }}
-                <label class="form-check-label">Featured Property</label>
-            </div>
-            
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i> Save Property
-            </button>
-            <a href="{% url 'properties_app:property_list' %}" class="btn btn-secondary">Cancel</a>
-        </form>
+        </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Title character counter
+    const titleInput = document.querySelector('input[name="title"]');
+    const titleCounter = document.getElementById('titleCounter');
+    
+    if (titleInput && titleCounter) {
+        titleInput.addEventListener('input', function() {
+            const length = this.value.length;
+            titleCounter.textContent = `${length} / 200 characters`;
+        });
+        // Initialize
+        titleCounter.textContent = `${titleInput.value.length} / 200 characters`;
+    }
+    
+    // Description character counter
+    const descInput = document.querySelector('textarea[name="description"]');
+    const descCounter = document.getElementById('descCounter');
+    
+    if (descInput && descCounter) {
+        descInput.addEventListener('input', function() {
+            const length = this.value.length;
+            descCounter.textContent = `${length} characters`;
+        });
+        // Initialize
+        descCounter.textContent = `${descInput.value.length} characters`;
+    }
+    
+    // Price formatter
+    const priceInput = document.getElementById('priceInput');
+    const priceDisplay = document.getElementById('priceDisplay');
+    
+    if (priceInput && priceDisplay) {
+        priceInput.addEventListener('input', function() {
+            const value = parseFloat(this.value);
+            if (!isNaN(value)) {
+                priceDisplay.textContent = `Formatted: ₹${value.toLocaleString('en-IN')}`;
+            } else {
+                priceDisplay.textContent = '';
+            }
+        });
+        // Initialize
+        if (priceInput.value) {
+            const value = parseFloat(priceInput.value);
+            if (!isNaN(value)) {
+                priceDisplay.textContent = `Formatted: ₹${value.toLocaleString('en-IN')}`;
+            }
+        }
+    }
+    
+    // Image preview
+    const imageInput = document.getElementById('imageInput');
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    let selectedFiles = [];
+    
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            selectedFiles = files;
+            displayImagePreviews(files);
+        });
+        
+        // Drag and drop
+        const uploadZone = document.querySelector('.image-upload-zone');
+        
+        uploadZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#764ba2';
+            this.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%)';
+        });
+        
+        uploadZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#667eea';
+            this.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%)';
+        });
+        
+        uploadZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#667eea';
+            this.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%)';
+            
+            const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+            if (files.length > 0) {
+                // Create a new FileList-like object
+                const dataTransfer = new DataTransfer();
+                files.forEach(file => dataTransfer.items.add(file));
+                imageInput.files = dataTransfer.files;
+                
+                selectedFiles = files;
+                displayImagePreviews(files);
+            }
+        });
+    }
+    
+    function displayImagePreviews(files) {
+        previewContainer.innerHTML = '';
+        
+        files.forEach((file, index) => {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const div = document.createElement('div');
+                div.className = 'image-preview-item';
+                div.innerHTML = `
+                    <img src="${e.target.result}" alt="Preview">
+                    <button type="button" class="remove-image-btn" onclick="removeImage(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                previewContainer.appendChild(div);
+            };
+            
+            reader.readAsDataURL(file);
+        });
+    }
+    
+    // Make removeImage function global
+    window.removeImage = function(index) {
+        selectedFiles.splice(index, 1);
+        
+        // Update the file input
+        const dataTransfer = new DataTransfer();
+        selectedFiles.forEach(file => dataTransfer.items.add(file));
+        imageInput.files = dataTransfer.files;
+        
+        displayImagePreviews(selectedFiles);
+    };
+    
+    // Form validation
+    const form = document.getElementById('propertyForm');
+    
+    form.addEventListener('submit', function(e) {
+        const title = titleInput?.value.trim();
+        const price = priceInput?.value;
+        
+        if (!title) {
+            e.preventDefault();
+            alert('Please enter a property title');
+            titleInput?.focus();
+            return;
+        }
+        
+        if (!price || parseFloat(price) <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid price');
+            priceInput?.focus();
+            return;
+        }
+    });
+});
+</script>
 {% endblock %}

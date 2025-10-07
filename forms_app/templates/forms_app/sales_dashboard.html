@@ -4,90 +4,283 @@
 {% block title %}Sales Dashboard{% endblock %}
 
 {% block content %}
-<h2 class="mb-4"><i class="fas fa-chart-line"></i> Sales Pipeline</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="fas fa-chart-line"></i> Sales Pipeline</h2>
+    
+    <!-- Mobile Stage Filter -->
+    <select id="stageFilter" class="form-select form-select-sm d-md-none" style="width: auto;">
+        <option value="all">All Stages</option>
+        {% for stage_id, stage_data in stages.items %}
+        <option value="stage-{{ stage_id }}">{{ stage_data.stage.name }} ({{ stage_data.leads.count }})</option>
+        {% endfor %}
+    </select>
+</div>
 
-<!-- Kanban Board -->
-<div class="row">
+<!-- Desktop Kanban Board -->
+<div class="row kanban-container d-none d-md-flex">
     {% for stage_id, stage_data in stages.items %}
-    <div class="col">
-        <div class="kanban-column">
-            <h5 class="mb-3">
-                <span class="badge bg-{{ stage_data.stage.color }}">{{ stage_data.stage.name }}</span>
-                ({{ stage_data.leads.count }})
-            </h5>
+    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+        <div class="kanban-column h-100">
+            <div class="sticky-top bg-white pt-2 pb-3" style="top: 0; z-index: 10;">
+                <h5 class="mb-0">
+                    <span class="badge bg-{{ stage_data.stage.color }} w-100 d-block py-2">
+                        {{ stage_data.stage.name }}
+                        <span class="badge bg-white text-dark ms-1">{{ stage_data.leads.count }}</span>
+                    </span>
+                </h5>
+            </div>
             
-            {% for lead in stage_data.leads %}
-            <div class="lead-card" onclick="window.location.href='{% url 'forms_app:lead_detail' lead.id %}'">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <strong>Lead #{{ lead.id }}</strong>
-                    <span class="badge bg-{{ stage_data.stage.color }}">{{ stage_data.stage.name }}</span>
-                </div>
-                
-                <div class="mb-2">
-                    <i class="fas fa-user text-primary"></i> 
-                    <strong>{{ lead.form_data.Name|default:"No Name" }}</strong>
-                </div>
-                
-                {% if lead.form_data.Email %}
-                <div class="mb-1">
-                    <i class="fas fa-envelope text-secondary"></i> 
-                    <small>{{ lead.form_data.Email }}</small>
-                </div>
-                {% endif %}
-                
-                {% if lead.form_data.Phone %}
-                <div class="mb-1">
-                    <i class="fas fa-phone text-success"></i> 
-                    <small>{{ lead.form_data.Phone }}</small>
-                </div>
-                {% endif %}
-                
-                {% if lead.interested_properties.count > 0 %}
-                <div class="mb-1">
-                    <i class="fas fa-home text-warning"></i> 
-                    <small>{{ lead.interested_properties.count }} Properties Linked</small>
-                </div>
-                {% endif %}
-                
-                <div class="mb-1">
-                    <i class="fas fa-user-tie text-info"></i> 
-                    <small>
+            <div class="leads-container">
+                {% for lead in stage_data.leads %}
+                <div class="lead-card mb-3" onclick="window.location.href='{% url 'forms_app:lead_detail' lead.id %}'">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong class="text-primary">Lead #{{ lead.id }}</strong>
+                        <span class="badge bg-{{ stage_data.stage.color }} badge-sm">{{ stage_data.stage.name }}</span>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <i class="fas fa-user text-primary"></i> 
+                        <strong>{{ lead.form_data.Name|default:"No Name" }}</strong>
+                    </div>
+                    
+                    {% if lead.form_data.Email %}
+                    <div class="mb-1 small">
+                        <i class="fas fa-envelope text-secondary"></i> 
+                        <span class="text-truncate d-inline-block" style="max-width: 180px;">{{ lead.form_data.Email }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if lead.form_data.Phone %}
+                    <div class="mb-1 small">
+                        <i class="fas fa-phone text-success"></i> 
+                        {{ lead.form_data.Phone }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if lead.interested_properties.count > 0 %}
+                    <div class="mb-1 small">
+                        <i class="fas fa-home text-warning"></i> 
+                        {{ lead.interested_properties.count }} Properties
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-2 small">
+                        <i class="fas fa-user-tie text-info"></i> 
                         {% if lead.assigned_to %}
                             {{ lead.assigned_to.username }}
                         {% else %}
                             <span class="text-danger">Unassigned</span>
                         {% endif %}
-                    </small>
+                    </div>
+                    
+                    <hr class="my-2">
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted text-truncate" style="max-width: 120px;">
+                            {% if lead.form %}
+                                {{ lead.form.title }}
+                            {% else %}
+                                <span class="badge bg-info">Manual</span>
+                            {% endif %}
+                        </small>
+                        <small class="text-muted">{{ lead.created_at|date:"d M" }}</small>
+                    </div>
                 </div>
-                
-                <hr class="my-2">
-                
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">
-                        {% if lead.form %}
-                            {{ lead.form.title }}
-                        {% else %}
-                            <span class="badge bg-info">Manual</span>
-                        {% endif %}
-                    </small>
-                    <small class="text-muted">{{ lead.created_at|date:"d M" }}</small>
-                </div>
+                {% empty %}
+                <p class="text-center text-muted small mt-3">No leads</p>
+                {% endfor %}
             </div>
-            {% empty %}
-            <p class="text-center text-muted small">No leads</p>
-            {% endfor %}
         </div>
     </div>
     {% empty %}
     <div class="col-12">
         <div class="alert alert-warning">
-            <h5>No Stages Found!</h5>
+            <h5><i class="fas fa-exclamation-triangle"></i> No Stages Found!</h5>
             <p>Please create lead stages first from admin panel.</p>
             {% if user.is_staff %}
-            <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-primary">Create Stages</a>
+            <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Stages
+            </a>
             {% endif %}
         </div>
     </div>
     {% endfor %}
 </div>
+
+<!-- Mobile List View -->
+<div class="d-md-none">
+    {% for stage_id, stage_data in stages.items %}
+    <div class="stage-section mb-4" data-stage-id="stage-{{ stage_id }}">
+        <div class="card">
+            <div class="card-header bg-{{ stage_data.stage.color }} text-white">
+                <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                    <span>{{ stage_data.stage.name }}</span>
+                    <span class="badge bg-white text-dark">{{ stage_data.leads.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body p-2">
+                {% for lead in stage_data.leads %}
+                <div class="lead-card-mobile mb-2" onclick="window.location.href='{% url 'forms_app:lead_detail' lead.id %}'">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong class="text-primary">Lead #{{ lead.id }}</strong>
+                            <div class="mt-1">
+                                <i class="fas fa-user text-primary"></i> 
+                                <strong>{{ lead.form_data.Name|default:"No Name" }}</strong>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-muted"></i>
+                    </div>
+                    
+                    {% if lead.form_data.Email %}
+                    <div class="mb-1 small">
+                        <i class="fas fa-envelope text-secondary"></i> 
+                        {{ lead.form_data.Email }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if lead.form_data.Phone %}
+                    <div class="mb-1 small">
+                        <i class="fas fa-phone text-success"></i> 
+                        {{ lead.form_data.Phone }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                        <small class="text-muted">
+                            <i class="fas fa-user-tie text-info"></i> 
+                            {% if lead.assigned_to %}
+                                {{ lead.assigned_to.username }}
+                            {% else %}
+                                <span class="text-danger">Unassigned</span>
+                            {% endif %}
+                        </small>
+                        <small class="text-muted">{{ lead.created_at|date:"d M Y" }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted small my-3">No leads in this stage</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-warning">
+        <h5><i class="fas fa-exclamation-triangle"></i> No Stages Found!</h5>
+        <p class="mb-2">Please create lead stages first from admin panel.</p>
+        {% if user.is_staff %}
+        <a href="{% url 'forms_app:manage_stages' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Create Stages
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+// Mobile stage filter
+document.getElementById('stageFilter')?.addEventListener('change', function(e) {
+    const value = e.target.value;
+    const stages = document.querySelectorAll('.stage-section');
+    
+    stages.forEach(stage => {
+        if (value === 'all' || stage.dataset.stageId === value) {
+            stage.style.display = 'block';
+        } else {
+            stage.style.display = 'none';
+        }
+    });
+});
+</script>
+
+<style>
+/* Kanban Column Styles */
+.kanban-column {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 200px;
+}
+
+.leads-container {
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+}
+
+.lead-card {
+    background: white;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.lead-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.lead-card-mobile {
+    background: white;
+    border-radius: 6px;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.lead-card-mobile:hover {
+    background: #f8f9fa;
+    border-color: #007bff;
+}
+
+.badge-sm {
+    font-size: 0.7rem;
+    padding: 0.2em 0.5em;
+}
+
+/* Scrollbar Styling */
+.leads-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.leads-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.leads-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+.leads-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Mobile Styles */
+@media (max-width: 767.98px) {
+    .stage-section {
+        margin-left: -0.5rem;
+        margin-right: -0.5rem;
+    }
+}
+
+/* Tablet Optimization */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+/* Large Screen Optimization */
+@media (min-width: 1400px) {
+    .col-xl-3 {
+        flex: 0 0 20%;
+        max-width: 20%;
+    }
+}
+</style>
 {% endblock %}
