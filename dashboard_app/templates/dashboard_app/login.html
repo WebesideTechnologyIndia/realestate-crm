@@ -4,141 +4,160 @@
 {% block title %}Login - Real Estate CRM{% endblock %}
 
 {% block auth_content %}
-<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center px-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-    <div class="row justify-content-center w-100">
-        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
-            <div class="card shadow-lg border-0 rounded-4">
-                <div class="card-body p-4 p-md-5">
-                    <!-- Logo/Header Section -->
-                    <div class="text-center mb-4">
-                        <div class="mb-3">
-                            <i class="fas fa-building text-primary" style="font-size: 3rem;"></i>
+<div class="login-container">
+    <div class="container-fluid px-3 px-sm-4">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4">
+                <div class="login-card">
+                    <div class="card-content">
+                        <!-- Logo Section -->
+                        <div class="text-center logo-section">
+                            <div class="logo-wrapper">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h1 class="app-title">Real Estate CRM</h1>
+                            <p class="app-subtitle">Manage your properties with ease</p>
                         </div>
-                        <h3 class="h4 h-md-3 fw-bold mb-2">Real Estate CRM</h3>
-                        <p class="text-muted small mb-0">Manage your properties with ease</p>
+                        
+                        <!-- Messages -->
+                        {% if messages %}
+                            <div class="messages-container">
+                                {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show custom-alert" role="alert">
+                                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Login Form -->
+                        <form method="post" class="login-form needs-validation" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Username Field -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-user"></i> Username
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="username" 
+                                    class="form-control custom-input" 
+                                    placeholder="Enter your username"
+                                    required
+                                    autofocus
+                                >
+                                <div class="invalid-feedback">Please enter your username.</div>
+                            </div>
+                            
+                            <!-- Password Field -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-lock"></i> Password
+                                </label>
+                                <div class="password-wrapper">
+                                    <input 
+                                        type="password" 
+                                        name="password" 
+                                        id="password"
+                                        class="form-control custom-input" 
+                                        placeholder="Enter your password"
+                                        required
+                                    >
+                                    <button 
+                                        class="password-toggle" 
+                                        type="button" 
+                                        id="togglePassword"
+                                        aria-label="Toggle password visibility"
+                                    >
+                                        <i class="fas fa-eye" id="toggleIcon"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-feedback">Please enter your password.</div>
+                            </div>
+                            
+                            <!-- Remember Me & Forgot Password -->
+                            <div class="form-options">
+                                <div class="form-check custom-checkbox">
+                                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                                    <label class="form-check-label" for="rememberMe">
+                                        Remember me
+                                    </label>
+                                </div>
+                                <a href="#" class="forgot-password">Forgot Password?</a>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn-login">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </button>
+                            
+                            <!-- Contact Admin -->
+                            <div class="text-center signup-link">
+                                Don't have an account? <a href="#" class="admin-link">Contact Admin</a>
+                            </div>
+                        </form>
                     </div>
                     
-                    <!-- Messages -->
-                    {% if messages %}
-                        <div class="mb-3">
-                            {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    
-                    <!-- Login Form -->
-                    <form method="post" class="needs-validation" novalidate>
-                        {% csrf_token %}
-                        
-                        <!-- Username Field -->
-                        <div class="mb-3 mb-md-4">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-user me-1"></i> Username
-                            </label>
-                            <input 
-                                type="text" 
-                                name="username" 
-                                class="form-control form-control-lg" 
-                                placeholder="Enter your username"
-                                required
-                                autofocus
-                            >
-                            <div class="invalid-feedback">
-                                Please enter your username.
-                            </div>
-                        </div>
-                        
-                        <!-- Password Field -->
-                        <div class="mb-3 mb-md-4">
-                            <label class="form-label fw-semibold">
-                                <i class="fas fa-lock me-1"></i> Password
-                            </label>
-                            <div class="input-group">
-                                <input 
-                                    type="password" 
-                                    name="password" 
-                                    id="password"
-                                    class="form-control form-control-lg" 
-                                    placeholder="Enter your password"
-                                    required
-                                >
-                                <button 
-                                    class="btn btn-outline-secondary" 
-                                    type="button" 
-                                    id="togglePassword"
-                                    aria-label="Toggle password visibility"
-                                >
-                                    <i class="fas fa-eye" id="toggleIcon"></i>
-                                </button>
-                            </div>
-                            <div class="invalid-feedback">
-                                Please enter your password.
-                            </div>
-                        </div>
-                        
-                        <!-- Remember Me & Forgot Password -->
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="rememberMe">
-                                <label class="form-check-label small" for="rememberMe">
-                                    Remember me
-                                </label>
-                            </div>
-                            <a href="#" class="text-decoration-none small">Forgot Password?</a>
-                        </div>
-                        
-                        <!-- Submit Button -->
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
-                            <i class="fas fa-sign-in-alt me-2"></i> Login
-                        </button>
-                        
-                        <!-- Divider -->
-                        <div class="text-center">
-                            <p class="text-muted small mb-0">
-                                Don't have an account? <a href="#" class="text-decoration-none fw-semibold">Contact Admin</a>
-                            </p>
-                        </div>
-                    </form>
+                    <!-- Footer -->
+                    <div class="card-footer-custom">
+                        <i class="fas fa-shield-alt"></i> Secure Login
+                    </div>
                 </div>
                 
-                <!-- Footer -->
-                <div class="card-footer bg-light text-center py-3 border-0">
-                    <small class="text-muted">
-                        <i class="fas fa-shield-alt me-1"></i> Secure Login
-                    </small>
-                </div>
-            </div>
-            
-            <!-- Copyright -->
-            <div class="text-center mt-4">
-                <p class="text-white small mb-0">
+                <!-- Copyright -->
+                <div class="copyright">
                     &copy; 2025 Real Estate CRM. All rights reserved.
-                </p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <style>
-    /* Custom Styling */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
     body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
     }
     
-    .card {
-        backdrop-filter: blur(10px);
-        animation: slideUp 0.5s ease-out;
+    /* Login Container - Full Screen Background */
+    .login-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        overflow-y: auto;
+        overflow-x: hidden;
     }
     
-    @keyframes slideUp {
+    .min-vh-100 {
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    
+    /* Login Card */
+    .login-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes fadeInUp {
         from {
             opacity: 0;
-            transform: translateY(30px);
+            transform: translateY(40px);
         }
         to {
             opacity: 1;
@@ -146,73 +165,443 @@
         }
     }
     
-    .form-control:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    .card-content {
+        padding: 2.5rem 2rem;
     }
     
-    .btn-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* Logo Section */
+    .logo-section {
+        margin-bottom: 2rem;
+    }
+    
+    .logo-wrapper {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.25rem;
+        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s ease;
+    }
+    
+    .logo-wrapper:hover {
+        transform: scale(1.05);
+    }
+    
+    .logo-wrapper i {
+        font-size: 2.5rem;
+        color: #667eea;
+    }
+    
+    .app-title {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+    }
+    
+    .app-subtitle {
+        font-size: 0.95rem;
+        color: #718096;
+        margin: 0;
+    }
+    
+    /* Messages */
+    .messages-container {
+        margin-bottom: 1.5rem;
+    }
+    
+    .custom-alert {
+        border-radius: 10px;
+        font-size: 0.9rem;
+        padding: 0.875rem 1rem;
         border: none;
-        transition: all 0.3s ease;
-    }
-    
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
-    }
-    
-    .btn-primary:active {
-        transform: translateY(0);
-    }
-    
-    /* Responsive adjustments */
-    @media (max-width: 576px) {
-        .card-body {
-            padding: 2rem 1.5rem !important;
-        }
-        
-        .fas.fa-building {
-            font-size: 2.5rem !important;
-        }
-        
-        h3 {
-            font-size: 1.5rem !important;
-        }
-        
-        .form-control-lg {
-            font-size: 1rem;
-            padding: 0.75rem;
-        }
-        
-        .btn-lg {
-            font-size: 1rem;
-            padding: 0.75rem;
-        }
-    }
-    
-    /* Password toggle button */
-    #togglePassword {
-        cursor: pointer;
-    }
-    
-    #togglePassword:hover {
-        background-color: #e9ecef;
-    }
-    
-    /* Alert animations */
-    .alert {
-        animation: slideDown 0.3s ease-out;
+        animation: slideDown 0.4s ease-out;
     }
     
     @keyframes slideDown {
         from {
             opacity: 0;
-            transform: translateY(-10px);
+            transform: translateY(-15px);
         }
         to {
             opacity: 1;
             transform: translateY(0);
+        }
+    }
+    
+    /* Form Styling */
+    .login-form {
+        width: 100%;
+    }
+    
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-label {
+        display: block;
+        font-size: 0.925rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-label i {
+        margin-right: 0.35rem;
+        color: #667eea;
+    }
+    
+    .custom-input {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        font-size: 0.95rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .custom-input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    
+    .custom-input::placeholder {
+        color: #a0aec0;
+    }
+    
+    /* Password Wrapper */
+    .password-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    
+    .password-wrapper .custom-input {
+        padding-right: 3rem;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        background: none;
+        border: none;
+        color: #718096;
+        cursor: pointer;
+        padding: 0.5rem;
+        transition: color 0.3s ease;
+    }
+    
+    .password-toggle:hover {
+        color: #667eea;
+    }
+    
+    .password-toggle i {
+        font-size: 1.1rem;
+    }
+    
+    /* Form Options */
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    
+    .custom-checkbox {
+        margin: 0;
+    }
+    
+    .custom-checkbox .form-check-input {
+        border-radius: 4px;
+        border: 2px solid #cbd5e0;
+        width: 1.15rem;
+        height: 1.15rem;
+        cursor: pointer;
+    }
+    
+    .custom-checkbox .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+    
+    .custom-checkbox .form-check-label {
+        font-size: 0.9rem;
+        color: #4a5568;
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+    
+    .forgot-password {
+        font-size: 0.9rem;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    
+    .forgot-password:hover {
+        color: #764ba2;
+    }
+    
+    /* Login Button */
+    .btn-login {
+        width: 100%;
+        padding: 0.95rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #ffffff;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        margin-bottom: 1.25rem;
+    }
+    
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-login:active {
+        transform: translateY(0);
+    }
+    
+    .btn-login i {
+        margin-right: 0.5rem;
+    }
+    
+    /* Signup Link */
+    .signup-link {
+        font-size: 0.9rem;
+        color: #718096;
+    }
+    
+    .admin-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    
+    .admin-link:hover {
+        color: #764ba2;
+    }
+    
+    /* Card Footer */
+    .card-footer-custom {
+        background: #f7fafc;
+        padding: 1rem;
+        text-align: center;
+        font-size: 0.875rem;
+        color: #718096;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .card-footer-custom i {
+        margin-right: 0.5rem;
+        color: #667eea;
+    }
+    
+    /* Copyright */
+    .copyright {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.875rem;
+        color: #ffffff;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Validation Feedback */
+    .invalid-feedback {
+        display: none;
+        font-size: 0.85rem;
+        color: #e53e3e;
+        margin-top: 0.5rem;
+    }
+    
+    .was-validated .custom-input:invalid ~ .invalid-feedback {
+        display: block;
+    }
+    
+    .was-validated .custom-input:invalid {
+        border-color: #e53e3e;
+    }
+    
+    /* ===== RESPONSIVE BREAKPOINTS ===== */
+    
+    /* Extra Small Devices (phones, less than 576px) */
+    @media (max-width: 575.98px) {
+        .card-content {
+            padding: 1.75rem 1.5rem;
+        }
+        
+        .logo-wrapper {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .logo-wrapper i {
+            font-size: 2rem;
+        }
+        
+        .app-title {
+            font-size: 1.5rem;
+        }
+        
+        .app-subtitle {
+            font-size: 0.875rem;
+        }
+        
+        .form-label {
+            font-size: 0.875rem;
+        }
+        
+        .custom-input {
+            padding: 0.75rem 0.875rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-login {
+            padding: 0.875rem 1.25rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-options {
+            font-size: 0.85rem;
+        }
+        
+        .signup-link {
+            font-size: 0.85rem;
+        }
+        
+        .min-vh-100 {
+            padding: 1.5rem 0;
+        }
+    }
+    
+    /* Small Devices (landscape phones, 576px to 767px) */
+    @media (min-width: 576px) and (max-width: 767.98px) {
+        .card-content {
+            padding: 2rem 1.75rem;
+        }
+        
+        .logo-wrapper {
+            width: 75px;
+            height: 75px;
+        }
+        
+        .logo-wrapper i {
+            font-size: 2.25rem;
+        }
+        
+        .app-title {
+            font-size: 1.65rem;
+        }
+    }
+    
+    /* Medium Devices (tablets, 768px to 991px) */
+    @media (min-width: 768px) and (max-width: 991.98px) {
+        .card-content {
+            padding: 2.5rem 2.25rem;
+        }
+        
+        .app-title {
+            font-size: 1.875rem;
+        }
+    }
+    
+    /* Large Devices (desktops, 992px to 1199px) */
+    @media (min-width: 992px) and (max-width: 1199.98px) {
+        .card-content {
+            padding: 2.75rem 2.5rem;
+        }
+    }
+    
+    /* Extra Large Devices (large desktops, 1200px and up) */
+    @media (min-width: 1200px) {
+        .card-content {
+            padding: 3rem 2.75rem;
+        }
+        
+        .logo-wrapper {
+            width: 90px;
+            height: 90px;
+        }
+        
+        .logo-wrapper i {
+            font-size: 2.75rem;
+        }
+        
+        .app-title {
+            font-size: 2rem;
+        }
+        
+        .app-subtitle {
+            font-size: 1rem;
+        }
+    }
+    
+    /* Landscape Mode for Phones */
+    @media (max-height: 600px) and (orientation: landscape) {
+        .min-vh-100 {
+            padding: 1rem 0;
+        }
+        
+        .card-content {
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .logo-section {
+            margin-bottom: 1rem;
+        }
+        
+        .logo-wrapper {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .logo-wrapper i {
+            font-size: 1.75rem;
+        }
+        
+        .app-title {
+            font-size: 1.35rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .app-subtitle {
+            font-size: 0.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 0.875rem;
+        }
+        
+        .form-options {
+            margin-bottom: 1rem;
+        }
+        
+        .btn-login {
+            margin-bottom: 0.875rem;
+        }
+    }
+    
+    /* High Resolution Screens */
+    @media (min-width: 1400px) {
+        .login-card {
+            max-width: 480px;
+            margin: 0 auto;
         }
     }
 </style>
@@ -225,7 +614,8 @@
         const toggleIcon = document.getElementById('toggleIcon');
         
         if (togglePassword) {
-            togglePassword.addEventListener('click', function() {
+            togglePassword.addEventListener('click', function(e) {
+                e.preventDefault();
                 const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
                 passwordInput.setAttribute('type', type);
                 
@@ -245,6 +635,15 @@
                 }
                 form.classList.add('was-validated');
             }, false);
+        });
+        
+        // Auto-dismiss alerts after 5 seconds
+        const alerts = document.querySelectorAll('.custom-alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
         });
     });
 </script>
